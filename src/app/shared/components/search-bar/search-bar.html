@@ -1,0 +1,33 @@
+<div class="search-toolbar">
+  <div class="search-field" role="search">
+    <mat-icon class="search-icon" aria-hidden="true">search</mat-icon>
+    <input #searchInput type="text" [placeholder]="placeholder()" [attr.aria-label]="placeholder()"
+      [value]="searchText()" (input)="onSearch($any($event.target).value)" />
+    @if (searchText()) {
+      <button class="clear-search" type="button" aria-label="Clear search"
+        title="Clear search" (click)="onSearch(''); searchInput.focus()">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    }
+  </div>
+
+  <button class="refresh-btn" type="button" aria-label="Refresh page" title="Refresh"
+    [class.spinning]="refreshing()" [disabled]="refreshing()" (click)="refresh()">
+    <mat-icon aria-hidden="true">sync</mat-icon>
+  </button>
+
+  <!-- Slot for the Filters button: order is search -> filters -> status -->
+  <ng-content />
+
+  @for (filter of statusFilters(); track filter.key) {
+    <button class="status-switch" type="button" role="switch"
+      [attr.aria-label]="filter.label + ': ' + toggleLabel(filter, true)" [attr.aria-checked]="isActive(filter)"
+      [class.is-active]="isActive(filter)"
+      [attr.title]="filter.label + ': switch to ' + toggleLabel(filter, !isActive(filter))"
+      (click)="flipStatus(filter)">
+      <span class="status-label" aria-hidden="true">{{ filter.label }}</span>
+      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+      <span class="status-value" aria-hidden="true">{{ toggleLabel(filter) }}</span>
+    </button>
+  }
+</div>

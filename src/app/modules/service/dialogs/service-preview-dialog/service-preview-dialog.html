@@ -1,0 +1,83 @@
+<header class="dialog-header">
+  <div class="heading-copy">
+    <span class="eyebrow">SERVICE MANAGEMENT</span>
+    <h2 mat-dialog-title>Service details</h2>
+  </div>
+  <button mat-icon-button mat-dialog-close aria-label="Close service details">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content class="dialog-content">
+  <section class="service-summary" aria-label="Service overview">
+    <div class="service-image">
+      @if (imageUrl && !imageFailed()) {
+        <img [src]="imageUrl" [alt]="serviceItem.name || 'Service image'" (error)="imageFailed.set(true)" />
+      } @else {
+        <mat-icon>home_repair_service</mat-icon>
+        <span>Image unavailable</span>
+      }
+    </div>
+    <div class="summary-copy">
+      <span class="status" [class.active]="serviceItem.isActive === true" [class.inactive]="serviceItem.isActive === false">
+        <span class="status-dot"></span>
+        {{ booleanLabel(serviceItem.isActive, 'Active', 'Inactive') }}
+      </span>
+      <h3>{{ serviceItem.name || 'Unnamed service' }}</h3>
+      <p class="service-type"><mat-icon>category</mat-icon>{{ serviceItem.serviceTypeName || 'Service type not specified' }}</p>
+    </div>
+  </section>
+
+  <dl class="metrics" aria-label="Pricing and coverage">
+    <div class="metric price">
+      <dt><mat-icon>payments</mat-icon>Base price</dt>
+      <dd>{{ formattedPrice }}</dd>
+    </div>
+    <div class="metric">
+      <dt><mat-icon>schedule</mat-icon>Duration</dt>
+      <dd>{{ serviceItem.durationMinutes || '—' }} <span>mins</span></dd>
+    </div>
+    <div class="metric">
+      <dt><mat-icon>verified_user</mat-icon>Warranty</dt>
+      <dd>{{ serviceItem.warrantyDays || '—' }} <span>{{ serviceItem.warrantyDays === 1 ? 'day' : 'days' }}</span></dd>
+    </div>
+  </dl>
+
+  <section class="detail-section">
+    <h4>Description</h4>
+    <p class="description">{{ serviceItem.description.trim() || 'No description provided.' }}</p>
+  </section>
+
+  <section class="detail-section">
+    <h4>Booking &amp; service requirements</h4>
+    <dl class="booking-grid">
+      <div class="booking-item">
+        <mat-icon>fact_check</mat-icon>
+        <div><dt>Inspection</dt><dd>{{ booleanLabel(serviceItem.requiresInspection, 'Required', 'Not required') }}</dd></div>
+      </div>
+      <div class="booking-item">
+        <mat-icon>bolt</mat-icon>
+        <div><dt>Instant booking</dt><dd>{{ booleanLabel(serviceItem.isInstantBookable, 'Available', 'Not available') }}</dd></div>
+      </div>
+      <div class="booking-item">
+        <mat-icon>emergency</mat-icon>
+        <div><dt>Emergency service</dt><dd>{{ booleanLabel(serviceItem.isEmergencyAvailable, 'Available', 'Not available') }}</dd></div>
+      </div>
+    </dl>
+  </section>
+
+  <section class="detail-section record-section">
+    <h4>Service information</h4>
+    <dl class="record-grid">
+      <div><dt>Service type</dt><dd>{{ serviceItem.serviceTypeName || 'Not specified' }}</dd></div>
+      <div><dt>Slug</dt><dd>{{ serviceItem.slug || 'Not specified' }}</dd></div>
+      <div><dt>Display order</dt><dd>{{ serviceItem.displayOrder || 'Not specified' }}</dd></div>
+    </dl>
+  </section>
+</mat-dialog-content>
+
+<mat-dialog-actions class="dialog-footer">
+  <span><mat-icon>lock_outline</mat-icon>Read-only preview</span>
+  <button mat-flat-button mat-dialog-close>Close</button>
+</mat-dialog-actions>
+

@@ -1,0 +1,68 @@
+<div class="flex flex-wrap gap-3">
+  @if (showCountry()) {
+    <mat-form-field appearance="outline" class="min-w-[160px]" subscriptSizing="dynamic">
+      <mat-label>Country</mat-label>
+      <mat-select (selectionChange)="onCountryChange($event.value)">
+        <app-multiselect-tools label="Country" />
+        @for (country of countries; track country.id) {
+          <mat-option [value]="country.id">{{ country.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  @if (showState() && states.length > 0) {
+    <mat-form-field appearance="outline" class="min-w-[160px]" subscriptSizing="dynamic">
+      <mat-label>State</mat-label>
+      <mat-select (selectionChange)="onStateChange($event.value)">
+        <app-multiselect-tools label="State" />
+        @for (state of states; track state.id) {
+          <mat-option [value]="state.id">{{ state.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  @if (showRegion() && regions.length > 0) {
+    <mat-form-field appearance="outline" class="min-w-[160px]" subscriptSizing="dynamic">
+      <mat-label>Region</mat-label>
+      <mat-select (selectionChange)="onRegionChange($event.value)">
+        <app-multiselect-tools label="Region" />
+        @for (region of regions; track region.id) {
+          <mat-option [value]="region.id">{{ region.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  @if (showDistrict() && districts.length > 0) {
+    <mat-form-field appearance="outline" class="min-w-[160px]" subscriptSizing="dynamic">
+      <mat-label>District</mat-label>
+      <mat-select (selectionChange)="onDistrictChange($event.value)">
+        <app-multiselect-tools label="District" />
+        @for (district of districts; track district.id) {
+          <mat-option [value]="district.id">{{ district.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  @if (showCity() && cities.length > 0) {
+    <mat-form-field appearance="outline" class="min-w-[160px]" subscriptSizing="dynamic">
+      <mat-label>City</mat-label>
+      <mat-select (selectionChange)="onCityChange($event.value)">
+        <app-multiselect-tools label="City" />
+        @for (city of cities; track city.id) {
+          <mat-option [value]="city.id">{{ city.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  @if (showArea() && areas.length > 0) {
+    <mat-form-field appearance="outline" class="min-w-[160px]" subscriptSizing="dynamic">
+      <mat-label>Area</mat-label>
+      <mat-select (selectionChange)="onAreaChange($event.value)">
+        <app-multiselect-tools label="Area" />
+        @for (area of areas; track area.id) {
+          <mat-option [value]="area.id">{{ area.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+</div>

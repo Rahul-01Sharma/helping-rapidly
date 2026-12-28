@@ -1,0 +1,212 @@
+///////////dashboard.scss
+
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dashboard-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 4px 2px 12px;
+
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .eyebrow { color: #d20b0b; font-size: 11px; font-weight: 750; letter-spacing: 1.2px; text-transform: uppercase; }
+  h1 { margin: 0; color: #151a21; font-size: clamp(25px, 2vw, 34px); font-weight: 720; letter-spacing: -.8px; line-height: 1.2; }
+  p { margin: 0; color: #687384; font-size: 14px; line-height: 1.4; }
+}
+
+.hero-actions { 
+  display: flex;  
+  gap: 12px; 
+  align-items: center;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+
+  @media (max-width: 1280px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.charts-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+:host ::ng-deep .mat-mdc-card {
+  border: 1px solid #e8eaee;
+  box-shadow: 0 5px 18px rgba(28, 35, 45, .045) !important;
+}
+
+.charts-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+
+  @media (max-width: 1280px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.recent-card {
+  border-radius: 14px;
+}
+
+@media (max-width: 760px) {
+  .dashboard-hero { align-items: flex-start !important; flex-direction: column !important; }
+  .environment-pill { display: none; }
+}
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recent-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-radius: 8px;
+  background: #F8FAFC;
+
+  .dark & {
+    background: #334155;
+  }
+}
+
+.recent-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-name {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.recent-service {
+  font-size: 12px;
+  color: #64748B;
+}
+
+.recent-status {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  text-transform: capitalize;
+
+  &.status-pending { background: #f59e0b; color: #ffffff; border: 1px solid #f59e0b; }
+  &.status-confirmed, &.status-assigned, &.status-in_progress { background: #2563eb; color: #ffffff; border: 1px solid #2563eb; }
+  &.status-completed { background: #16a34a; color: #ffffff; border: 1px solid #16a34a; }
+  &.status-cancelled { background: #dc2626; color: #ffffff; border: 1px solid #dc2626; }
+}
+
+.meta-filter-btn, .meta-export-btn {
+  background: #d20b0b !important;
+  color: #ffffff !important;
+  border: 1px solid #d20b0b !important;
+  border-radius: 8px !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  font-weight: 500;
+  
+  ::ng-deep .mdc-button__label {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 100%;
+  }
+
+  mat-icon {
+    color: #ffffff !important;
+    font-size: 20px !important;
+    height: 20px !important;
+    width: 20px !important;
+    line-height: 20px !important;
+    margin-right: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+
+.meta-filter-btn:hover, .meta-export-btn:hover {
+  background: #b90909 !important;
+  border-color: #b90909 !important;
+}
+
+.meta-filter-btn .dropdown-icon {
+  margin-left: 8px;
+  margin-right: 0 !important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------- Chart reordering (pan mode) ---------- */
+.chart-slot {
+  min-width: 0;
+  border-radius: 12px;
+  transition: transform .15s ease, opacity .15s ease, outline-color .15s ease;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+
+  &.reorder-mode ::ng-deep mat-card-header {
+    cursor: grab;
+    user-select: none;
+  }
+
+  &.reorder-mode ::ng-deep mat-card-header:active { cursor: grabbing; }
+
+  &.reorder-mode {
+    outline: 2px dashed #cbd5e1;
+  }
+
+  &.dragging {
+    opacity: .45;
+    transform: scale(.98);
+  }
+
+  &.drag-over {
+    outline: 2px solid #d20b0b;
+    transform: scale(1.01);
+  }
+}

@@ -1,0 +1,19 @@
+@use '@angular/material' as mat;
+@use 'variables' as *;
+@use 'mixins' as *;
+@use 'material-theme' as theme;
+
+// Dark theme styles - activated by .dark class on html element
+html.dark {
+  @include mat.all-component-themes(theme.$rh-dark-theme);
+
+  body {
+    background-color: $rh-dark-background;
+    color: $rh-dark-text-primary;
+  }
+
+  .card {
+    background-color: $rh-dark-card;
+    border-color: $rh-dark-border;
+  }
+}

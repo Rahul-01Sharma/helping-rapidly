@@ -1,0 +1,140 @@
+<div class="page-container flex flex-col gap-6 p-6">
+  <app-page-header
+    title="Finance Management"
+    [showAddButton]="true"
+    addButtonText="Add Transaction"
+    (addButtonClick)="onAdd()"
+  >
+    <div actions class="module-actions">
+      <button
+        mat-stroked-button
+        color="primary"
+        (click)="onExportExcel()"
+        [disabled]="isExportingExcel()"
+      >
+        <mat-icon>{{ isExportingExcel() ? 'autorenew' : 'grid_on' }}</mat-icon>
+        Export Excel
+      </button>
+      <button
+        mat-stroked-button
+        color="primary"
+        (click)="onExportPdf()"
+        [disabled]="isExportingPdf()"
+      >
+        <mat-icon>{{ isExportingPdf() ? 'autorenew' : 'picture_as_pdf' }}</mat-icon>
+        Export PDF
+      </button>
+    </div>
+  </app-page-header>
+
+  @if (dashboardError()) {
+    <div role="alert" class="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-red-800">
+      <span>Finance summary could not be loaded. Use the refresh button to try again.</span>
+    </div>
+  }
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div
+      class="clickable-card h-full cursor-pointer hover:scale-[1.02] transition-transform duration-200"
+      [class.selected-card]="selectedCard() === 'revenue'"
+      (click)="onCardClick('revenue')"
+    >
+      <app-stat-card
+        title="Total Revenue"
+        [value]="dashboardStats()?.totalRevenue ?? '—'"
+        prefix="₹"
+        color="revenue"
+        icon="trending_up"
+      />
+    </div>
+    
+    <div class="h-full">
+      <app-stat-card
+        title="Worker Payouts"
+        [value]="dashboardStats()?.totalWorkerPayout ?? '—'"
+        prefix="₹"
+        color="complaints"
+        icon="shopping_cart"
+      />
+    </div>
+    <div
+      class="clickable-card h-full cursor-pointer hover:scale-[1.02] transition-transform duration-200"
+      [class.selected-card]="selectedCard() === 'pending'"
+      (click)="onCardClick('pending')"
+    >
+      <app-stat-card
+        title="Pending Payments"
+        [value]="dashboardStats()?.pendingPaymentsCount ?? '—'"
+        color="inventory"
+        icon="pending_actions"
+      />
+    </div>
+    
+    <div class="h-full">
+      <app-stat-card
+        title="Platform Earnings"
+        [value]="dashboardStats()?.totalPlatformEarnings ?? '—'"
+        prefix="₹"
+        color="workers"
+        icon="done_all"
+      />
+    </div>
+    <div
+      class="clickable-card h-full cursor-pointer hover:scale-[1.02] transition-transform duration-200"
+      [class.selected-card]="selectedCard() === 'failed'"
+      (click)="onCardClick('failed')"
+    >
+      <app-stat-card
+        title="Failed Payments"
+        [value]="dashboardStats()?.failedPaymentsCount ?? '—'"
+        color="bookings"
+        icon="receipt_long"
+      />
+    </div>
+    <div class="clickable-card h-full cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         [class.selected-card]="selectedCard() === 'refunds'"
+         (click)="onCardClick('refunds')">
+      <app-stat-card title="Total Refunds" [value]="dashboardStats()?.totalRefunds ?? '—'" prefix="₹" color="complaints" icon="currency_exchange" />
+    </div>
+    <div class="clickable-card h-full cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         [class.selected-card]="selectedCard() === 'monthly'"
+         (click)="onCardClick('monthly')">
+      <app-stat-card title="Monthly Revenue" [value]="dashboardStats()?.monthlyRevenue ?? '—'" prefix="₹" color="amc" icon="calendar_month" />
+    </div>
+  </div>
+
+  <div class="page-toolbar">
+    <app-filter-panel [hasExternalFilters]="hasExternalFilters()" 
+    [config]="filterConfig"
+    [activeFilters]="activeFilters()"
+    (apply)="onFilterApply($event)"
+    (reset)="onFilterReset()"
+  />
+      <app-search-bar [filterConfig]="filterConfig" [activeFilters]="activeFilters()" (filtersChange)="onFilterApply($event)"
+      [value]="searchQuery()"
+      placeholder="Search finance transactions..."
+      (searchChange)="onSearch($event)"
+    />
+  </div>
+
+  <mat-card
+    class="table-card overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm rounded-xl"
+  >
+    <app-data-table
+      [columns]="columns"
+      [data]="data()"
+      [totalItems]="totalCount()"
+      [pageSize]="pageSize()"
+      [sortActive]="sortColumn()"
+      [sortDirection]="sortDirection()"
+      [actions]="['view', 'edit', 'delete', 'refund']"
+      [pageIndex]="pageNumber() - 1" 
+      [isLoading]="isLoading()" 
+      (pageChange)="onPageChange($event)" 
+      (sortChange)="onSortChange($event)"
+      (viewItem)="onView($event)" 
+      (editItem)="onEdit($event)" 
+      (deleteItem)="onDelete($event)"
+      (customAction)="onCustomAction($event)" />
+  </mat-card>
+</div>

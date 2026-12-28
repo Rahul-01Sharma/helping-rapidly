@@ -1,0 +1,108 @@
+<mat-toolbar class="header">
+  <div class="header-left">
+    <button mat-icon-button (click)="navState.toggleMobileNav()" class="menu-btn d-lg-none"
+      aria-label="Open navigation menu" aria-controls="app-sidebar" [attr.aria-expanded]="navState.mobileNavOpen()">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <div class="search-container">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search bookings, people or services"
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+      />
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="environment-pill"><span></span> Live operations</div>
+    <button mat-icon-button (click)="toggleTheme()" [matTooltip]="'Toggle theme'">
+      <mat-icon>{{ themeIcon }}</mat-icon>
+    </button>
+
+    <button mat-icon-button [matMenuTriggerFor]="chatMenu" [matTooltip]="'Chat notifications'">
+      <mat-icon [matBadge]="chatUnreadCount()" [matBadgeHidden]="chatUnreadCount() === 0" matBadgeColor="warn">
+        chat
+      </mat-icon>
+    </button>
+    <mat-menu #chatMenu="matMenu" class="notification-menu">
+      <div class="notification-dropdown" (click)="$event.stopPropagation()">
+        <div class="notification-header">
+          <span>New Messages</span>
+          <button mat-button (click)="navigateToChat()">Open Chat</button>
+        </div>
+        @if (unreadChatUsers().length === 0) {
+          <div class="no-notifications">No new messages</div>
+        }
+        @for (user of unreadChatUsers(); track user.userId) {
+          <div class="notification-item unread" (click)="openChatWithUser(user)">
+            <div class="notification-content">
+              <div class="notification-title" style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="font-medium">{{ user.name }}</span>
+                <span class="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{{ user.unreadCount }}</span>
+              </div>
+              <div class="notification-message text-slate-500 truncate max-w-[280px]">
+                {{ user.lastMessage || 'No messages yet' }}
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </mat-menu>
+
+    <button mat-icon-button [matMenuTriggerFor]="notificationMenu">
+      <mat-icon [matBadge]="notificationState.unreadCount()" [matBadgeHidden]="notificationState.unreadCount() === 0" matBadgeColor="warn">
+        notifications
+      </mat-icon>
+    </button>
+    <mat-menu #notificationMenu="matMenu" class="notification-menu">
+      <div class="notification-dropdown" (click)="$event.stopPropagation()">
+        <div class="notification-header">
+          <span>Notifications</span>
+          <button mat-button (click)="notificationState.markAllAsRead()">Mark all read</button>
+        </div>
+        @if (notificationState.notifications().length === 0) {
+          <div class="no-notifications">No notifications</div>
+        }
+        @for (n of notificationState.notifications(); track n.id) {
+          <div class="notification-item" [class.unread]="!n.read" (click)="markNotificationAsRead($event, n.id)">
+            <div class="notification-content">
+              <div class="notification-title">{{ n.title }}</div>
+              <div class="notification-message">{{ n.message }}</div>
+            </div>
+          </div>
+        }
+      </div>
+    </mat-menu>
+
+    <button mat-icon-button [matMenuTriggerFor]="profileMenu" class="profile-btn">
+      <div class="avatar">
+        {{ currentUser()?.name?.charAt(0) || 'A' }}
+      </div>
+    </button>
+    <mat-menu #profileMenu="matMenu" class="profile-menu-panel">
+      <div class="profile-header" mat-menu-item disabled style="display: flex; flex-direction: column; line-height: 1.4; padding: 12px 16px; height: auto;">
+        <strong style="color: #0F3D66; font-size: 15px;">{{ currentUser()?.name || 'Admin' }}</strong>
+        <div style="font-size: 13px; color: #64748B;">{{ currentUser()?.email || '' }}</div>
+        <div style="font-size: 12px; color: #165A8D; font-weight: 600; margin-top: 4px;">Role: {{ currentUser()?.role || '' }}</div>
+      </div>
+      <mat-divider></mat-divider>
+      <button mat-menu-item>
+        <mat-icon>person</mat-icon>
+        <span>Profile</span>
+      </button>
+      <button mat-menu-item>
+        <mat-icon>settings</mat-icon>
+        <span>Settings</span>
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </button>
+    </mat-menu>
+  </div>
+</mat-toolbar>
+

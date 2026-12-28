@@ -1,0 +1,71 @@
+@use '../../themes/variables' as *;
+@use '../../themes/mixins' as *;
+
+.notification-panel-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 1100;
+}
+
+.notification-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(400px, 100vw);
+  height: 100vh;
+  height: 100dvh;
+  background: $rh-card;
+  box-shadow: $rh-shadow-xl;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  @include theme-transition;
+
+  .dark & {
+    background: $rh-dark-card;
+  }
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid $rh-border;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
+
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  color: $rh-text-secondary;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+}
+.notification-item.clickable {
+    cursor: pointer;
+}
+.notification-item.clickable:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+}

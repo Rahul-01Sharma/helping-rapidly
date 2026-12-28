@@ -1,0 +1,61 @@
+<div class="dialog-container">
+  @if (data.readOnly) { <app-detail-header title="Product request details" section="Supplier requests" /> } @else { <div class="dialog-header">
+    <h2 mat-dialog-title>{{ data.readOnly ? 'Product Request Details' : 'Review Product Request' }}</h2>
+    <button mat-icon-button (click)="onCancel()" [disabled]="saving()" aria-label="Close request details" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div> }
+
+  <mat-dialog-content>
+    @if (data.readOnly) { <app-record-overview [heading]="request.workerName || 'Product request'" section="Supplier request" icon="inventory_2" [status]="status === 0 ? 'Pending' : status === 1 ? 'Accepted' : status === 2 ? 'Rejected' : 'Unknown'" [values]="request" [fields]="previewFields" /><p class="preview-timestamp">Requested on: {{ request.createdOn | date:'medium' }}</p> } @else { <div style="margin-bottom: 20px;">
+      <p><strong>Worker:</strong> {{ request.workerName || 'Unknown' }}</p>
+      <p><strong>Service Zone:</strong> {{ request.serviceZoneName || 'Unknown' }}</p>
+      <p><strong>Requested On:</strong> {{ request.createdOn | date:'medium' }}</p>
+      <p><strong>Status:</strong> 
+        @if(status === 0) { <span class="status pending">Pending</span> }
+        @else if(status === 1) { <span class="status accepted">Accepted</span> }
+        @else if(status === 2) { <span class="status rejected">Rejected</span> }
+        @else { <span>Unknown</span> }
+      </p>
+      @if(request.acceptedBySupplierName) {
+        <p><strong>Accepted By:</strong> {{ request.acceptedBySupplierName }}</p>
+      }
+    </div> }
+
+    <h3>Requested Items</h3>
+    <table style="width: 100%; text-align: left; border-collapse: collapse; margin-bottom: 20px;">
+      <thead>
+        <tr style="border-bottom: 1px solid #ccc;">
+          <th style="padding: 8px;">Product</th>
+          <th style="padding: 8px;">Quantity</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(item of request.items; track item.id) {
+          <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 8px;">{{ item.productName || 'Product name unavailable' }}</td>
+            <td style="padding: 8px;">{{ item.quantity }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="2" style="padding: 16px 8px;">No requested items available.</td></tr>
+        }
+      </tbody>
+    </table>
+    @if(errorMessage()) {
+      <p class="request-error" role="alert">{{ errorMessage() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="dialog-actions">
+@if (data.readOnly) { <span class="record-preview-note">Read-only preview</span> }
+    <button mat-button (click)="onCancel()" [disabled]="saving()" class="btn-cancel">Close</button>
+    @if(canReview) {
+      <button mat-raised-button color="warn" (click)="onReject()" [disabled]="saving()" style="margin-left: 8px;">
+        <mat-icon>close</mat-icon> Reject
+      </button>
+      <button mat-raised-button color="primary" (click)="onAccept()" [disabled]="saving()" style="margin-left: 8px;">
+        <mat-icon>check</mat-icon> {{ saving() ? 'Saving…' : 'Accept Request' }}
+      </button>
+    }
+  </mat-dialog-actions>
+</div>

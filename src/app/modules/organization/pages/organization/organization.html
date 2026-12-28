@@ -1,0 +1,237 @@
+<div class="page-container">
+  <!-- <app-page-header
+    title="Cluster Management"
+    [showAddButton]="true"
+    addButtonText="Create Cluster"
+    (addButtonClick)="onAddNew()"
+  >
+    <ng-container actions>
+      <button
+        mat-stroked-button
+        color="primary"
+        class="flex items-center gap-2"
+        (click)="onExportExcel()"
+        [disabled]="isExportingExcel()"
+      >
+        @if (isExportingExcel()) {
+          <mat-icon class="spin">autorenew</mat-icon>
+        } @else {
+          <mat-icon>grid_on</mat-icon>
+        }
+        Export Excel
+      </button>
+
+      <button
+        mat-stroked-button
+        color="primary"
+        class="flex items-center gap-2"
+        (click)="onExportPdf()"
+        [disabled]="isExportingPdf()"
+      >
+        @if (isExportingPdf()) {
+          <mat-icon class="spin">autorenew</mat-icon>
+        } @else {
+          <mat-icon>picture_as_pdf</mat-icon>
+        }
+        Export PDF
+      </button>
+    </ng-container>
+  </app-page-header> -->
+  <!-- <div class="flex justify-end gap-3 mb-2">
+    <button
+      mat-stroked-button
+      color="primary"
+      (click)="onExportExcel()"
+      [disabled]="isExportingExcel()"
+    >
+      @if (isExportingExcel()) {
+        <mat-icon class="spin">autorenew</mat-icon>
+      } @else {
+        <mat-icon>grid_on</mat-icon>
+      }
+      Export Excel
+    </button>
+
+    <button
+      mat-stroked-button
+      color="primary"
+      (click)="onExportPdf()"
+      [disabled]="isExportingPdf()"
+    >
+      @if (isExportingPdf()) {
+        <mat-icon class="spin">autorenew</mat-icon>
+      } @else {
+        <mat-icon>picture_as_pdf</mat-icon>
+      }
+      Export PDF
+    </button>
+  </div> -->
+
+  <app-page-header
+    title="Cluster Management"
+    [showAddButton]="true"
+    addButtonText="Create Cluster"
+    (addButtonClick)="onAddNew()"
+    [showExportButtons]="true"
+    [isExportingExcel]="isExportingExcel()"
+    [isExportingPdf]="isExportingPdf()"
+    (exportExcelClick)="onExportExcel()"
+    (exportPdfClick)="onExportPdf()"
+  >
+  </app-page-header>
+  <div class="stats-grid">
+    @for (stat of statCards; track stat.title) {
+      <div
+        class="clickable-card"
+        [class.active-card]="activeFilter() === stat.title"
+        (click)="onStatCardClick(stat.title)"
+      >
+        <app-stat-card
+          [title]="stat.title"
+          [value]="stat.value"
+          [icon]="stat.icon"
+          [change]="stat.change"
+          [color]="stat.color"
+        />
+      </div>
+    }
+  </div>
+
+  <div class="tab-bar">
+    <button mat-stroked-button [class.active-tab]="activeTab() === 'tree'" (click)="switchTab('tree')">
+      <mat-icon>account_tree</mat-icon> Tree View
+    </button>
+    <button mat-stroked-button [class.active-tab]="activeTab() === 'list'" (click)="switchTab('list')">
+      <mat-icon>list</mat-icon> List View
+    </button>
+  </div>
+
+  @if (activeTab() === 'tree') {
+    <mat-card class="tree-card zone-tab-content cluster-tree">
+      <mat-card-header class="tree-card-header">
+        <mat-card-title>Headquarters → Cluster → Sub-cluster Hierarchy</mat-card-title>
+      </mat-card-header>
+      @if (treeData().length > 0) {
+        <div class="tree-toolbar">
+          <button mat-stroked-button (click)="expandAllNodes()">
+            <mat-icon>unfold_more</mat-icon> Expand All
+          </button>
+          <button mat-stroked-button (click)="collapseAllNodes()">
+            <mat-icon>unfold_less</mat-icon> Collapse All
+          </button>
+        </div>
+      }
+      <mat-card-content class="cluster-tree-scroll" tabindex="0" role="region" aria-label="Cluster hierarchy">
+        @if (treeData().length === 0) {
+          <div class="empty-state">
+            <mat-icon>account_tree</mat-icon>
+            <p>
+              No cluster hierarchy found. Create the Headquarter to get started.
+            </p>
+          </div>
+        } @else {
+          <mat-tree [dataSource]="dataSource" [treeControl]="treeControl" class="org-tree">
+            <!-- Leaf nodes -->
+            <mat-tree-node *matTreeNodeDef="let node">
+              <div class="tree-node">
+                <button mat-icon-button disabled></button>
+                <mat-icon class="node-icon" [class]="'type-' + node.clusterType">{{ getClusterIcon(node.clusterType) }}</mat-icon>
+                <div class="node-main">
+                  <div class="node-label-row">
+                    <span class="node-label">{{ node.name }}</span>
+                    <mat-chip [class]="'type-chip type-' + node.clusterType">{{ getOrgTypeLabel(node.clusterType) }}</mat-chip>
+                    @if (node.isActive === false) {
+                      <mat-chip class="inactive-chip">Inactive</mat-chip>
+                    }
+                  </div>
+                  @if (node.serviceZoneNames?.length) {
+                    <div class="zone-names">
+                      <mat-icon>place</mat-icon>
+                      <span>{{ node.serviceZoneNames.join(', ') }}</span>
+                    </div>
+                  }
+                </div>
+                <span class="node-actions">
+                  <button mat-icon-button (click)="onEdit(node)" matTooltip="Edit">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                </span>
+              </div>
+            </mat-tree-node>
+
+            <!-- Expandable nodes -->
+            <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild">
+              <div class="tree-node">
+                <button mat-icon-button matTreeNodeToggle>
+                  <mat-icon>{{
+                    treeControl.isExpanded(node) ? 'expand_more' : 'chevron_right'
+                  }}</mat-icon>
+                </button>
+                <mat-icon class="node-icon" [class]="'type-' + node.clusterType">{{ getClusterIcon(node.clusterType) }}</mat-icon>
+                <div class="node-main">
+                  <div class="node-label-row">
+                    <span class="node-label">{{ node.name }}</span>
+                    <span class="child-count">({{ node.children.length }} {{ node.children.length === 1 ? 'child' : 'children' }})</span>
+                    <mat-chip [class]="'type-chip type-' + node.clusterType">{{ getOrgTypeLabel(node.clusterType) }}</mat-chip>
+                    @if (node.isActive === false) {
+                      <mat-chip class="inactive-chip">Inactive</mat-chip>
+                    }
+                  </div>
+                  @if (node.serviceZoneNames?.length) {
+                    <div class="zone-names">
+                      <mat-icon>place</mat-icon>
+                      <span>{{ node.serviceZoneNames.join(', ') }}</span>
+                    </div>
+                  }
+                </div>
+                <span class="node-actions">
+                  <button mat-icon-button (click)="onEdit(node)" matTooltip="Edit">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                </span>
+              </div>
+              <div class="tree-children" [class.hidden]="!treeControl.isExpanded(node)">
+                <ng-container matTreeNodeOutlet></ng-container>
+              </div>
+            </mat-nested-tree-node>
+          </mat-tree>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (activeTab() === 'list') {
+    <div class="page-toolbar">
+      <app-filter-panel [hasExternalFilters]="hasExternalFilters()" 
+    [config]="filterConfig"
+    [activeFilters]="activeFilters()"
+    (apply)="onApplyFilters($event)"
+    (reset)="onResetFilters()"
+    class="mb-6"
+  />
+      <app-search-bar [filterConfig]="filterConfig" [activeFilters]="activeFilters()" (filtersChange)="onApplyFilters($event)"
+        (searchChange)="onSearch($event)"
+        [value]="searchQuery()"
+        placeholder="Search clusters..."
+      />
+    </div>
+
+    <mat-card class="table-card">
+      <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)"
+        [columns]="columns"
+        [data]="data()"
+        [totalItems]="totalCount()"
+        [pageSize]="pageSize()"
+        [pageIndex]="pageNumber() - 1"
+        [isLoading]="isLoading()"
+        (pageChange)="onPageChange($event)"
+        (viewItem)="onView($event)"
+        (editItem)="onEdit($event)"
+        (deleteItem)="onDelete($event)"
+      />
+    </mat-card>
+  }
+</div>

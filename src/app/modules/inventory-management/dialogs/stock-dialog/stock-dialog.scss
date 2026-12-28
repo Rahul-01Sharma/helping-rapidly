@@ -1,0 +1,290 @@
+:host {
+  --sd-text: #0f172a;
+  --sd-muted: #64748b;
+  --sd-border: #e2e8f0;
+  --sd-surface: #f8fafc;
+  --sd-brand: #e60000;
+  --sd-brand-soft: #fff1f1;
+  display: block;
+}
+
+:host-context(.dark) {
+  --sd-text: #f1f5f9;
+  --sd-muted: #94a3b8;
+  --sd-border: #334155;
+  --sd-surface: #1a1a1a;
+  --sd-brand-soft: rgba(230, 0, 0, 0.14);
+}
+
+/* Header */
+.stock-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 20px 16px 24px;
+  border-bottom: 1px solid var(--sd-border);
+
+  .header-icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--sd-brand-soft);
+    color: var(--sd-brand);
+  }
+
+  .header-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .header-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--sd-text);
+  }
+
+  .header-subtitle {
+    margin: 2px 0 0;
+    font-size: 0.8125rem;
+    color: var(--sd-muted);
+  }
+
+  .close-btn {
+    margin: -6px -6px 0 0;
+    color: var(--sd-muted);
+  }
+}
+
+/* Content */
+.stock-dialog-content {
+  padding: 20px 24px 8px !important;
+  width: 520px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.stock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .section-label {
+    margin: 0 0 4px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sd-muted);
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.field-prefix {
+  margin: 0 8px 0 12px;
+  color: var(--sd-muted);
+}
+
+.option-meta {
+  color: var(--sd-muted);
+  font-size: 0.8125rem;
+}
+
+.split-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.unit-suffix {
+  padding-right: 12px;
+  font-size: 0.8125rem;
+  color: var(--sd-muted);
+}
+
+/* Read-only product card (edit mode) */
+.product-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--sd-border);
+  border-radius: 12px;
+  background: var(--sd-surface);
+
+  .product-avatar {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--sd-brand-soft);
+    color: var(--sd-brand);
+    font-weight: 700;
+  }
+
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .product-name {
+    font-weight: 600;
+    color: var(--sd-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .product-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 0.8125rem;
+    color: var(--sd-muted);
+  }
+
+  .meta-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .meta-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.warehouse-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--sd-muted);
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  strong {
+    color: var(--sd-text);
+    font-weight: 600;
+  }
+}
+
+/* Live status preview */
+.status-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px dashed var(--sd-border);
+  border-radius: 12px;
+  background: var(--sd-surface);
+
+  .preview-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .preview-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--sd-text);
+  }
+
+  .preview-detail {
+    font-size: 0.75rem;
+    color: var(--sd-muted);
+  }
+}
+
+.reorder-warning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -8px 0 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #b45309;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+:host-context(.dark) .reorder-warning {
+  color: #fbbf24;
+}
+
+/* Footer */
+.stock-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px !important;
+  margin: 0;
+  border-top: 1px solid var(--sd-border);
+
+  button {
+    min-width: 110px;
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .stock-dialog-content {
+    width: 100%;
+  }
+
+  .split-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Size the dialog to its content (this dialog only) ----
+   The global wide-form rule forces an 820px minimum; override it for the Stock
+   dialog so the panel fits the form. ::ng-deep is needed because the overlay
+   panel sits outside this component. */
+::ng-deep .cdk-overlay-pane.mat-mdc-dialog-panel:has(app-stock-dialog) {
+  width: fit-content !important;
+  min-width: min(520px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+}
+
+/* Product / Warehouse selects use the full row (global 2-column grid would halve them) */
+.form-section > .mat-mdc-form-field,
+.form-section > .warehouse-note,
+.form-section > .product-summary {
+  grid-column: 1 / -1 !important;
+  width: 100%;
+}

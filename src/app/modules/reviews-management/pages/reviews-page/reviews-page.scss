@@ -1,0 +1,15 @@
+.stats-container {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  
+  app-stat-card {
+    flex: 1;
+    min-width: 200px;
+  }
+}
+
+.page-content {
+  padding: 24px;
+}

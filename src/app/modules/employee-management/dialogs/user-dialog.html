@@ -1,0 +1,364 @@
+<!-- Header -->
+@if (isViewMode) { <app-detail-header title="User details" section="employee management" /> } @else { <div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>{{ isViewMode ? 'badge' : (isEditMode ? 'manage_accounts' : 'person_add') }}</mat-icon>
+  </div>
+  <div class="header-text">
+    <h2>{{ isViewMode ? 'User Details' : (isEditMode ? 'Edit User' : 'Add New User') }}</h2>
+    <p>
+      @if (isViewMode) {
+        Account, access and personal information
+      } @else if (isEditMode) {
+        Update account details, cluster access and profile
+      } @else {
+        Create an account and choose what this user can access
+      }
+    </p>
+  </div>
+  <button mat-icon-button type="button" class="close-btn" (click)="onCancel()" aria-label="Close">
+    <mat-icon>close</mat-icon>
+  </button>
+</div> }
+
+<form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="dialog-form">
+  <mat-dialog-content class="dialog-content">
+    <mat-tab-group class="user-tabs" animationDuration="150ms" mat-stretch-tabs="false" mat-align-tabs="start">
+      <!-- Tab 1: General Details -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">person</mat-icon> General
+        </ng-template>
+
+        <div class="tab-body">
+          <p class="section-title">Basic information</p>
+          <div class="form-grid">
+            @if (isViewMode) { <div class="preview-text-field"><span>First name</span><p>{{ userForm.get('firstName')?.value ?? '—' }}</p></div> } @else { <mat-form-field appearance="outline">
+              <mat-label>First name</mat-label>
+              <input matInput formControlName="firstName" placeholder="e.g. Rahul" required />
+              <mat-error>First name is required (max 50 characters)</mat-error>
+            </mat-form-field> }
+
+            @if (isViewMode) { <div class="preview-text-field"><span>Last name</span><p>{{ userForm.get('lastName')?.value ?? '—' }}</p></div> } @else { <mat-form-field appearance="outline">
+              <mat-label>Last name</mat-label>
+              <input matInput formControlName="lastName" placeholder="e.g. Sharma" />
+            </mat-form-field> }
+
+            @if (isViewMode) { <div class="preview-text-field"><span>Email address</span><p>{{ userForm.get('email')?.value ?? '—' }}</p></div> } @else { <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email address</mat-label>
+              <mat-icon matPrefix class="prefix-icon">mail</mat-icon>
+              <input matInput type="email" formControlName="email" placeholder="name@company.com" required  />
+              
+              <mat-error>Enter a valid email address</mat-error>
+            </mat-form-field> }
+
+            @if (isViewMode) { <div class="preview-text-field"><span>Phone number</span><p>{{ userForm.get('phoneNumber')?.value ?? '—' }}</p></div> } @else { <mat-form-field appearance="outline">
+              <mat-label>Phone number</mat-label>
+              <mat-icon matPrefix class="prefix-icon">call</mat-icon>
+              <input matInput type="tel" formControlName="phoneNumber" placeholder="10-digit mobile number" maxlength="10" (keypress)="numberOnly($event)" required />
+              <mat-error>{{ userForm.get('phoneNumber')?.hasError('required') ? 'Phone number is required' : 'Enter exactly 10 digits' }}</mat-error>
+            </mat-form-field> }
+
+            @if (isViewMode) { <div class="preview-text-field"><span>Role</span><p>{{ previewRoleName }}</p></div> } @else { <mat-form-field appearance="outline">
+              <mat-label>Role</mat-label>
+              <mat-icon matPrefix class="prefix-icon">admin_panel_settings</mat-icon>
+              <mat-select formControlName="roleId" required>
+                <app-multiselect-tools label="Role" />
+                @for (role of roles; track role.id) {
+                  <mat-option [value]="role.id">{{ role.name }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>Role is required</mat-error>
+            </mat-form-field> }
+          </div>
+
+          @if (!isEditMode && !isViewMode) {
+            <p class="section-title">Security</p>
+            <div class="form-grid">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Password</mat-label>
+                <mat-icon matPrefix class="prefix-icon">lock</mat-icon>
+                <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" placeholder="At least 6 characters" required />
+                <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword"
+                  [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'">
+                  <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+                <mat-error>Password must be at least 6 characters</mat-error>
+              </mat-form-field>
+            </div>
+          }
+
+          <label class="status-card" [class.is-on]="userForm.get('isActive')?.value">
+            <div class="status-text">
+              <span class="status-title">Account active</span>
+              <span class="status-desc">Inactive users can't sign in until they are activated again.</span>
+            </div>
+            <mat-checkbox formControlName="isActive" aria-label="Account active"></mat-checkbox>
+          </label>
+        </div>
+      </mat-tab>
+
+      @if (showPersonalTab()) {
+        <!-- Tab 2: Cluster Assignments -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="tab-icon">hub</mat-icon> Clusters
+            @if (assignments.length) {
+              <span class="tab-count">{{ assignments.length }}</span>
+            }
+          </ng-template>
+
+          <div class="tab-body" formArrayName="clusterAssignments">
+            <div class="info-banner">
+              <mat-icon>info</mat-icon>
+              <span>Assignments decide which clusters this employee can access. The <b>primary</b> cluster is selected by default when they sign in.</span>
+            </div>
+
+            @if (assignmentsLoading()) {
+              <div class="empty-state">
+                <mat-icon class="spin">progress_activity</mat-icon>
+                <p>Loading cluster assignments…</p>
+              </div>
+            } @else if (assignments.length === 0) {
+              <div class="empty-state">
+                <div class="empty-icon"><mat-icon>hub</mat-icon></div>
+                <h4>No clusters assigned</h4>
+                <p>Add at least one cluster so this employee can work.</p>
+              </div>
+            }
+
+            <div class="assignment-grid">
+              @for (assignment of assignments.controls; track assignment; let index = $index) {
+                <div class="assignment-card" [formGroupName]="index" [class.is-primary]="assignment.get('isPrimary')?.value">
+                  <div class="assignment-head">
+                    <span class="assignment-index">Cluster {{ index + 1 }}</span>
+                    @if (assignment.get('isPrimary')?.value) {
+                      <span class="primary-badge"><mat-icon>star</mat-icon> Primary</span>
+                    }
+                    @if (!isViewMode) {
+                      <button mat-icon-button type="button" class="remove-btn" aria-label="Remove cluster assignment"
+                        (click)="removeAssignmentAt(index)">
+                        <mat-icon>delete_outline</mat-icon>
+                      </button>
+                    }
+                  </div>
+
+                  <mat-form-field appearance="outline" class="full-width no-hint">
+                    <mat-label>Cluster</mat-label>
+                    <mat-icon matPrefix class="prefix-icon">location_city</mat-icon>
+                    <mat-select formControlName="clusterId" placeholder="Select a cluster">
+                      <app-multiselect-tools label="Cluster" />
+                      @for (cluster of clusterOptions(index); track cluster.id) {
+                        <mat-option [value]="cluster.id">{{ cluster.name }}</mat-option>
+                      }
+                    </mat-select>
+                    <mat-error>Select a cluster</mat-error>
+                  </mat-form-field>
+
+                  <div class="assignment-options">
+                    <mat-checkbox formControlName="isPrimary" (change)="$event.checked && setPrimary(index)">
+                      Primary cluster
+                    </mat-checkbox>
+                    <mat-checkbox formControlName="includeDescendants">
+                      Include sub-clusters
+                    </mat-checkbox>
+                  </div>
+
+                  <!-- Structure of the selected cluster -->
+                  @if (assignment.get('clusterId')?.value; as rootId) {
+                    <div class="structure">
+                      <div class="structure-head">
+                        <span class="structure-title">
+                          <mat-icon>account_tree</mat-icon> Structure
+                          <span class="structure-count">
+                            {{ subClusterCount(rootId) }} sub-cluster{{ subClusterCount(rootId) === 1 ? '' : 's' }}
+                          </span>
+                        </span>
+                        @if (hasSubClusters(rootId)) {
+                          <button type="button" class="expand-btn" (click)="toggleStructure(rootId)">
+                            <mat-icon>{{ isStructureExpanded(rootId) ? 'unfold_less' : 'unfold_more' }}</mat-icon>
+                            {{ isStructureExpanded(rootId) ? 'Collapse' : 'Expand' }}
+                          </button>
+                        }
+                      </div>
+
+                      @if (coveredBy(rootId); as parent) {
+                        <div class="covered-note">
+                          <mat-icon>info</mat-icon> Already accessible through <b>{{ parent }}</b>
+                        </div>
+                      }
+
+                      <div class="tree" role="tree">
+                        @for (row of structureRows(rootId); track row.node.id) {
+                          <div class="tree-row" role="treeitem"
+                            [class.root]="row.depth === 0"
+                            [class.excluded]="row.depth > 0 && !assignment.get('includeDescendants')?.value"
+                            [style.padding-left.px]="4 + row.depth * 18"
+                            [attr.aria-expanded]="row.hasChildren ? row.expanded : null">
+                            @if (row.hasChildren) {
+                              <button type="button" class="chevron" (click)="toggleExpand(row.node.id)"
+                                [attr.aria-label]="row.expanded ? 'Collapse ' + row.node.name : 'Expand ' + row.node.name">
+                                <mat-icon>{{ row.expanded ? 'expand_more' : 'chevron_right' }}</mat-icon>
+                              </button>
+                            } @else {
+                              <span class="chevron-spacer"></span>
+                            }
+                            <mat-icon class="node-icon">{{ row.hasChildren ? (row.expanded ? 'folder_open' : 'folder') : 'location_on' }}</mat-icon>
+                            <span class="node-name">{{ row.node.name }}</span>
+                            <span class="type-tag">{{ clusterTypeLabel(row.node.id) }}</span>
+                            @if (row.depth > 0) {
+                              <mat-icon class="access-icon"
+                                [title]="assignment.get('includeDescendants')?.value ? 'Included' : 'Not included'">
+                                {{ assignment.get('includeDescendants')?.value ? 'check_circle' : 'block' }}
+                              </mat-icon>
+                            }
+                          </div>
+                        }
+                      </div>
+
+                      @if (hasSubClusters(rootId) && !assignment.get('includeDescendants')?.value) {
+                        <p class="structure-hint">Sub-clusters are not included. Tick "Include sub-clusters" to give access to them.</p>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            @if (!isViewMode) {
+              <button type="button" class="add-cluster-btn" (click)="addAssignment()">
+                <mat-icon>add</mat-icon> Add cluster
+              </button>
+            }
+
+            @if (assignmentError()) {
+              <div class="error-banner"><mat-icon>error_outline</mat-icon>{{ assignmentError() }}</div>
+            }
+          </div>
+        </mat-tab>
+
+        <!-- Tab 3: Personal Details (Employees only) -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="tab-icon">badge</mat-icon> Personal
+          </ng-template>
+
+          <div class="personal-tab-body tab-body">
+            <!-- Profile Image Preview and Upload -->
+            <div class="profile-image-section full-width flex items-center justify-center mb-6">
+              <div class="relative h-24 w-24 rounded-full border-2 border-gray-200 bg-gray-100 flex items-center justify-center shrink-0 cursor-pointer overflow-hidden group" (click)="!isViewMode && fileInput.click()">
+                @if (profilePreview()) {
+                  <img [src]="profilePreview()" alt="Profile photo" />
+                } @else {
+                  <mat-icon class="default-icon">person</mat-icon>
+                }
+                @if (!isViewMode) {
+                  <div class="camera-overlay">
+                    <mat-icon>photo_camera</mat-icon>
+                  </div>
+                }
+              </div>
+              <div class="avatar-text">
+                <span class="avatar-title">Profile photo</span>
+                <span class="avatar-desc">JPG or PNG, shown on the employee's profile.</span>
+                @if (imageUploadError()) {
+                  <span class="avatar-error">{{ imageUploadError() }}</span>
+                }
+              </div>
+              <input #fileInput type="file" (change)="onImageUpload($event)" accept="image/*" hidden />
+            </div>
+
+            <p class="section-title">Employment</p>
+            <div class="form-grid">
+              @if (isViewMode) { <div class="preview-text-field"><span>Employee code</span><p>{{ userForm.get('employeeCode')?.value ?? '—' }}</p></div> } @else { <mat-form-field appearance="outline">
+                <mat-label>Employee code</mat-label>
+                <input matInput formControlName="employeeCode" placeholder="e.g. EMP1234" required />
+                <mat-error>Employee code is required</mat-error>
+              </mat-form-field> }
+
+              @if (isViewMode) { <div class="preview-text-field"><span>Employee type</span><p>{{ previewLabel('employeeType') }}</p></div> } @else { <mat-form-field appearance="outline">
+                <mat-label>Employee type</mat-label>
+                <mat-select formControlName="employeeType">
+                  <app-multiselect-tools label="Employee type" />
+                  <mat-option [value]="1">Admin</mat-option>
+                  <mat-option [value]="2">Manager</mat-option>
+                  <mat-option [value]="3">Staff</mat-option>
+                  <mat-option [value]="4">Support</mat-option>
+                </mat-select>
+              </mat-form-field> }
+
+            <!-- Department -->
+            @if (isViewMode) { <div class="preview-text-field"><span>Department</span><p>{{ userForm.get('department')?.value ?? '—' }}</p></div> } @else { <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Department</mat-label>
+              <mat-select formControlName="department">
+                <app-multiselect-tools label="Department" />
+                <mat-option value="Operations">Operations</mat-option>
+                <mat-option value="HR">HR</mat-option>
+                <mat-option value="Finance">Finance</mat-option>
+                <mat-option value="IT">IT</mat-option>
+                <mat-option value="Support">Support</mat-option>
+              </mat-select>
+            </mat-form-field> }
+
+              @if (isViewMode) { <div class="preview-text-field"><span>Designation</span><p>{{ userForm.get('designation')?.value ?? '—' }}</p></div> } @else { <mat-form-field appearance="outline">
+                <mat-label>Designation</mat-label>
+                <input matInput formControlName="designation" placeholder="e.g. Supervisor" />
+              </mat-form-field> }
+
+              @if (isViewMode) { <div class="preview-text-field"><span>Employment status</span><p>{{ previewLabel('employmentStatus') }}</p></div> } @else { <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Employment status</mat-label>
+                <mat-select formControlName="employmentStatus">
+                  <app-multiselect-tools label="Employment status" />
+                  <mat-option [value]="1">Active</mat-option>
+                  <mat-option [value]="2">Inactive</mat-option>
+                  <mat-option [value]="3">Terminated</mat-option>
+                  <mat-option [value]="4">On Leave</mat-option>
+                </mat-select>
+              </mat-form-field> }
+            </div>
+
+            <p class="section-title">Personal</p>
+            <div class="form-grid">
+              @if (isViewMode) { <div class="preview-text-field"><span>Gender</span><p>{{ previewLabel('gender') }}</p></div> } @else { <mat-form-field appearance="outline">
+                <mat-label>Gender</mat-label>
+                <mat-select formControlName="gender">
+                  <app-multiselect-tools label="Gender" />
+                  <mat-option [value]="0">Male</mat-option>
+                  <mat-option [value]="1">Female</mat-option>
+                  <mat-option [value]="2">Other</mat-option>
+                </mat-select>
+              </mat-form-field> }
+
+              @if (isViewMode) { <div class="preview-text-field"><span>Date of Birth</span><p>{{ (userForm.get('dateOfBirth')?.value | date:'mediumDate') || '—' }}</p></div> } @else { <mat-form-field appearance="outline">
+                <mat-label>Date of Birth</mat-label>
+                <input matInput formControlName="dateOfBirth" [matDatepicker]="dobPicker" />
+                <mat-datepicker-toggle matIconSuffix [for]="dobPicker"></mat-datepicker-toggle>
+                <mat-datepicker #dobPicker></mat-datepicker>
+              </mat-form-field> }
+            </div>
+          </div>
+        </mat-tab>
+      }
+    </mat-tab-group>
+  </mat-dialog-content>
+
+  <!-- Footer -->
+  <div class="dialog-footer">
+    <span class="footer-hint">
+      @if (!isViewMode && userForm.invalid) {
+        <mat-icon>error_outline</mat-icon> Fill all required fields in every tab
+      } @else if (!isViewMode && assignmentError()) {
+        <mat-icon>error_outline</mat-icon> Fix cluster assignments to continue
+      }
+    </span>
+    <div class="footer-actions">
+      <button mat-stroked-button type="button" class="cancel-btn" (click)="onCancel()">{{ isViewMode ? 'Close' : 'Cancel' }}</button>
+      @if (!isViewMode) {
+        <button mat-flat-button type="submit" class="submit-btn"
+          [disabled]="userForm.invalid || assignmentsLoading() || !!assignmentError()">
+          <mat-icon>{{ isEditMode ? 'save' : 'person_add' }}</mat-icon>
+          {{ isEditMode ? 'Save changes' : 'Create user' }}
+        </button>
+      }
+    </div>
+  </div>
+</form>

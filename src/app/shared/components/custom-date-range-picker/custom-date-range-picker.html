@@ -1,0 +1,28 @@
+<div class="custom-picker-container" (click)="$event.stopPropagation()">
+  <div class="calendar-main" style="width: 100%;">
+    <div class="calendar-wrapper">
+      <mat-calendar 
+        [selected]="selectedRange()" 
+        (selectedChange)="onDateSelected($event)"
+      ></mat-calendar>
+    </div>
+    
+    <div class="calendar-footer">
+      <div class="selected-text">
+        @if (selectedRange().start) {
+          {{ selectedRange().start | date:'mediumDate' }}
+          @if (selectedRange().end) {
+            - {{ selectedRange().end | date:'mediumDate' }}
+          }
+        } @else {
+          Select a date range
+        }
+      </div>
+      <div class="actions">
+        <button class="cancel-btn" (click)="onCancel()">Cancel</button>
+        <button class="update-btn" (click)="apply()" [disabled]="!selectedRange().start || !selectedRange().end">Update Range</button>
+      </div>
+    </div>
+  </div>
+</div>
+

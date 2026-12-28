@@ -1,0 +1,15 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ label }}</mat-label>
+  <input type="text" matInput [placeholder]="placeholder" [formControl]="searchControl" [matAutocomplete]="auto">
+  <mat-icon matSuffix>arrow_drop_down</mat-icon>
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="onOptionSelected($event)">
+    @for (option of filteredOptions(); track option.id) {
+      <mat-option [value]="option" class="custom-option h-auto">
+        <div class="flex flex-col py-2">
+          <span class="font-bold text-gray-900 dark:text-white leading-tight">{{ option.name }}</span>
+          <span class="text-sm font-bold text-gray-500 dark:text-gray-400 leading-tight">{{ option.displayId }}</span>
+        </div>
+      </mat-option>
+    }
+  </mat-autocomplete>
+</mat-form-field>

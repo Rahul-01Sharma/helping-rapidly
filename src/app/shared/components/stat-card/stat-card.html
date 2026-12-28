@@ -1,0 +1,19 @@
+<div class="stat-card-wrapper" [ngClass]="'card-' + mappedColorClass"
+     [class.is-clickable]="clickable()" [class.is-selected]="selected()">
+  <div class="card-icon-container">
+    <mat-icon>{{ icon() }}</mat-icon>
+  </div>
+  <div class="card-content">
+    <div class="card-value">{{ isNumeric ? prefix() : '' }}{{ displayValue }}{{ isNumeric ? suffix() : '' }}</div>
+    <div class="card-title" [attr.title]="title()">{{ title() }}</div>
+    @if (subtitle()) {
+      <div class="card-subtitle">{{ subtitle() }}</div>
+    } @else if (isValidChange) {
+      <div class="card-subtitle" style="gap: 4px;">
+        <mat-icon [class]="changeClass" style="font-size: 16px; width: 16px; height: 16px;">{{ changeIcon }}</mat-icon>
+        <span [class]="changeClass" style="font-weight: 500;">{{ abs(change()) }}%</span>
+        <span>{{ changeLabel() }}</span>
+      </div>
+    }
+  </div>
+</div>

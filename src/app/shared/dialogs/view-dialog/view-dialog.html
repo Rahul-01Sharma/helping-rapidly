@@ -1,0 +1,5 @@
+<app-detail-header [title]="data.title" section="Record overview" />
+<mat-dialog-content>
+  <app-record-overview [heading]="summaryField ? getValue(summaryField) : data.title" [icon]="data.icon || 'description'" section="Record overview" [values]="data.values" [fields]="summaryField ? detailFields.concat(metricFields) : data.fields" />
+</mat-dialog-content>
+<mat-dialog-actions align="end"><span class="record-preview-note">Read-only preview</span><button mat-flat-button color="primary" (click)="close()">Close</button></mat-dialog-actions>

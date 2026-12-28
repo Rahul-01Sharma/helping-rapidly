@@ -1,0 +1,26 @@
+@use '../../../../themes/variables' as *;
+@use '../../../../themes/mixins' as *;
+
+.page-container {
+  max-width: 100%;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+.table-card {
+  background: var(--color-card);
+  
+  .dark & {
+    background: var(--color-card-dark);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,351 @@
+<div class="dashboard">
+    <section class="dashboard-hero">
+    <div class="hero-text">
+      <span class="eyebrow">Operations overview</span>
+      <h1>Good day, {{ currentUserName }}</h1>
+      <p>Here’s what’s happening across Rapid Help right now.</p>
+    </div>
+    <div class="hero-actions">
+      
+                                      <button mat-button class="meta-filter-btn" #mainMenuTrigger="matMenuTrigger" [matMenuTriggerFor]="mainMenu">
+          <mat-icon>calendar_today</mat-icon>
+          {{ selectedDateRange() }}
+          <mat-icon class="dropdown-icon">arrow_drop_down</mat-icon>
+        </button>
+
+<mat-menu #mainMenu="matMenu" class="meta-date-menu" xPosition="before">
+          <ng-template matMenuContent>
+            <app-date-range-panel
+              [presets]="datePresets"
+              [activeId]="activeDatePreset()"
+              [from]="rangeFrom()"
+              [to]="rangeTo()"
+              (presetSelected)="setDateRange($event, mainMenuTrigger)"
+              (rangeApplied)="onCustomDateSelected($event, mainMenuTrigger)"
+              (cancelled)="mainMenuTrigger.closeMenu()"
+            />
+          </ng-template>
+        </mat-menu>
+        
+                        <button mat-button class="meta-export-btn" (click)="exportDashboard()" [disabled]="isExporting()">
+          @if (!isExporting()) {
+            <mat-icon>download</mat-icon>
+          } @else {
+            <mat-spinner diameter="18" style="margin-right: 8px;"></mat-spinner>
+          }
+          @if (!isExporting()) {
+            Export report
+          } @else {
+            Exporting...
+          }
+        </button>
+
+    </div>
+  </section>
+  <!-- Stat Cards Row -->
+  <div class="stats-grid">
+    <!-- Row 4: Revenue & Financials (3 cards) + 1 empty slot -->
+    <app-stat-card
+      [title]="'Total Revenue'"
+      [value]="formatCurrency(stats().totalRevenue)"
+      icon="payments"
+      [change]="stats().revenueChange"
+      color="revenue"
+    />
+    <app-stat-card
+      [title]="'Total Expense'"
+      [value]="formatCurrency(stats().totalExpense)"
+      icon="account_balance_wallet"
+      [change]="stats().expenseChange"
+      color="inventory"
+    />
+    <app-stat-card
+      [title]="'Total Profit'"
+      [value]="formatCurrency(stats().totalProfit)"
+      icon="trending_up"
+      [change]="stats().profitChange"
+      color="revenue"
+    />
+
+
+    <!-- Row 1: Bookings (4 cards) -->
+    <app-stat-card
+      [title]="'Total Bookings'"
+      [value]="stats().totalBookings"
+      icon="event_note"
+      [change]="stats().bookingsChange"
+      color="bookings"
+    />
+    <app-stat-card
+      [title]="'Complete Booking'"
+      [value]="stats().completeBookings"
+      icon="check_circle"
+      [change]="0"
+      color="bookings"
+    />
+    <app-stat-card
+      [title]="'Not Complete Booking'"
+      [value]="stats().notCompleteBookings"
+      icon="pending_actions"
+      [change]="0"
+      color="bookings"
+    />
+    <app-stat-card
+      [title]="'Ratio of Booking'"
+      [value]="(stats().bookingRatio || 0) + '%'"
+      icon="percent"
+      [change]="0"
+      color="bookings"
+    />
+
+    <!-- Row 2: Workers (4 cards) -->
+    <app-stat-card
+      [title]="'Total Workers'"
+      [value]="stats().totalWorkers"
+      icon="groups"
+      [change]="0"
+      color="workers"
+    />
+    <app-stat-card
+      [title]="'Live Workers'"
+      [value]="stats().liveWorkers"
+      icon="person_pin"
+      [change]="0"
+      color="workers"
+    />
+    <app-stat-card
+      [title]="'Active Workers'"
+      [value]="stats().activeWorkers"
+      icon="engineering"
+      [change]="stats().workersChange"
+      color="workers"
+    />
+    <app-stat-card
+      [title]="'Deactive Worker'"
+      [value]="stats().deactiveWorkers"
+      icon="person_off"
+      [change]="0"
+      color="workers"
+    />
+
+    <!-- Row 3: Complaints (3 cards) + 1 empty slot -->
+    <app-stat-card
+      [title]="'Live Complaints'"
+      [value]="stats().liveComplaints"
+      icon="support_agent"
+      [change]="0"
+      color="complaints"
+    />
+    <app-stat-card
+      [title]="'Pending Complaints'"
+      [value]="stats().pendingComplaints"
+      icon="pending_actions"
+      [change]="0"
+      color="complaints"
+    />
+    <app-stat-card
+      [title]="'Complete Complaints'"
+      [value]="stats().completeComplaints"
+      icon="check_circle"
+      [change]="0"
+      color="complaints"
+    />
+
+
+    <!-- Row 5: Customers & Inventory/AMC (4 cards) -->
+    <app-stat-card
+      [title]="'Total Customer'"
+      [value]="formatNumber(stats().totalCustomers)"
+      icon="groups"
+      [change]="stats().customersChange"
+      color="customers"
+    />
+    <app-stat-card
+      [title]="'Today Enrolled Customer'"
+      [value]="stats().todayEnrolledCustomers"
+      icon="person_add"
+      [change]="0"
+      color="customers"
+    />
+    <app-stat-card
+      [title]="'Low Stock'"
+      [value]="stats().lowStockItems"
+      icon="warning"
+      [change]="stats().lowStockChange"
+      color="inventory"
+    />
+    <app-stat-card
+      [title]="'Active AMC'"
+      [value]="stats().activeAMC"
+      icon="card_membership"
+      [change]="stats().amcChange"
+      color="amc"
+    />
+
+    <!-- Pending Leads (Hidden) -->
+    <!-- <app-stat-card
+      [title]="'Pending Leads'"
+      [value]="stats().pendingLeads"
+      icon="leads"
+      [change]="stats().leadsChange"
+      color="leads"
+    /> -->
+  </div>
+
+  <!-- One draggable slot per chart. Order is controlled by chartOrder() -->
+  <ng-template #chartSlot let-id>
+    <div class="chart-slot"
+         [class.reorder-mode]="panMode()"
+         [class.dragging]="draggingId() === id"
+         [class.drag-over]="dragOverId() === id && draggingId() !== id"
+         (mousedown)="onSlotMouseDown($event)"
+         (mouseup)="onSlotMouseUp($event)"
+         (dragstart)="onDragStart($event, id)"
+         (dragend)="onDragEnd($event)"
+         (dragover)="onDragOver($event, id)"
+         (drop)="onDrop($event, id)">
+      @switch (id) {
+      @case ('revenueTrend') {
+        <app-chart-card [showPan]="true" [panActive]="panMode()" (panToggle)="togglePan()" title="Revenue Trend" subtitle="Monthly revenue vs expenses" [loading]="isRefreshing['revenueTrend']" (download)="downloadChart(revenueChart, 'revenue-trend')" (view)="viewChart('Revenue Trend', 'Monthly revenue vs expenses', revenueTrendChart)" (refresh)="refreshChart('revenueTrend')">
+          <div chart-content class="chart-body">
+            <apx-chart #revenueChart
+                [series]="revenueTrendChart.series!"
+              [chart]="revenueTrendChart.chart!"
+              [xaxis]="revenueTrendChart.xaxis!"
+              [stroke]="revenueTrendChart.stroke!"
+              [fill]="revenueTrendChart.fill!"
+              [tooltip]="revenueTrendChart.tooltip!"
+              [legend]="revenueTrendChart.legend!"
+              [dataLabels]="revenueTrendChart.dataLabels!"
+              [grid]="revenueTrendChart.grid!"
+            />
+          </div>
+        </app-chart-card>
+      }
+      @case ('stateRevenue') {
+        <app-chart-card [showPan]="true" [panActive]="panMode()" (panToggle)="togglePan()" title="State-wise Revenue" subtitle="Revenue by state (Lakhs)" [loading]="isRefreshing['stateRevenue']" (download)="downloadChart(stateChart, 'state-revenue')" (view)="viewChart('State-wise Revenue', 'Revenue by state (Lakhs)', stateRevenueChart)" (refresh)="refreshChart('stateRevenue')">
+          <div chart-content class="chart-body">
+            <apx-chart #stateChart
+                [series]="stateRevenueChart.series!"
+              [chart]="stateRevenueChart.chart!"
+              [xaxis]="stateRevenueChart.xaxis!"
+              [plotOptions]="stateRevenueChart.plotOptions!"
+              [dataLabels]="stateRevenueChart.dataLabels!"
+              [grid]="stateRevenueChart.grid!"
+              [tooltip]="stateRevenueChart.tooltip!"
+            />
+          </div>
+        </app-chart-card>
+      }
+      @case ('complaint') {
+        <app-chart-card [showPan]="true" [panActive]="panMode()" (panToggle)="togglePan()" title="Complaint Analysis" subtitle="By category and status" [loading]="isRefreshing['complaintAnalysis']" (download)="downloadChart(complaintChart, 'complaint-analysis')" (view)="viewChart('Complaint Analysis', 'By category and status', complaintAnalysisChart)" (refresh)="refreshChart('complaintAnalysis')">
+          <div chart-content class="chart-body">
+            <apx-chart #complaintChart
+                [series]="complaintAnalysisChart.series!"
+              [chart]="complaintAnalysisChart.chart!"
+              [xaxis]="complaintAnalysisChart.xaxis!"
+              [stroke]="complaintAnalysisChart.stroke!"
+              [fill]="complaintAnalysisChart.fill!"
+              [tooltip]="complaintAnalysisChart.tooltip!"
+              [legend]="complaintAnalysisChart.legend!"
+              [dataLabels]="complaintAnalysisChart.dataLabels!"
+              [grid]="complaintAnalysisChart.grid!"
+            />
+          </div>
+        </app-chart-card>
+      }
+      @case ('worker') {
+        <app-chart-card [showPan]="true" [panActive]="panMode()" (panToggle)="togglePan()" title="Worker Productivity" subtitle="Jobs completed & on-time rate" [loading]="isRefreshing['workerProductivity']" (download)="downloadChart(workerChart, 'worker-productivity')" (view)="viewChart('Worker Productivity', 'Jobs completed & on-time rate', workerProductivityChart)" (refresh)="refreshChart('workerProductivity')">
+          <div chart-content class="chart-body">
+            <apx-chart #workerChart
+                [series]="workerProductivityChart.series!"
+              [chart]="workerProductivityChart.chart!"
+              [xaxis]="workerProductivityChart.xaxis!"
+              [stroke]="workerProductivityChart.stroke!"
+              [tooltip]="workerProductivityChart.tooltip!"
+              [legend]="workerProductivityChart.legend!"
+              [dataLabels]="workerProductivityChart.dataLabels!"
+              [grid]="workerProductivityChart.grid!"
+            />
+          </div>
+        </app-chart-card>
+      }
+      @case ('district') {
+        <app-chart-card [showPan]="true" [panActive]="panMode()" (panToggle)="togglePan()" title="District Revenue" subtitle="Revenue distribution by district" [loading]="isRefreshing['districtRevenue']" (download)="downloadChart(districtChart, 'district-revenue')" (view)="viewChart('District Revenue', 'Revenue distribution by district', districtRevenueChart)" (refresh)="refreshChart('districtRevenue')">
+          <div chart-content class="chart-body">
+            <apx-chart #districtChart
+                [series]="districtRevenueChart.series!"
+              [chart]="districtRevenueChart.chart!"
+              [labels]="districtRevenueChart.labels!"
+              [legend]="districtRevenueChart.legend!"
+              [plotOptions]="districtRevenueChart.plotOptions!"
+              [dataLabels]="districtRevenueChart.dataLabels!"
+              [responsive]="districtRevenueChart.responsive!"
+            />
+          </div>
+        </app-chart-card>
+      }
+      @case ('demand') {
+        <app-chart-card [showPan]="true" [panActive]="panMode()" (panToggle)="togglePan()" title="Demand vs Supply Analysis" subtitle="Service demand vs worker supply" [loading]="isRefreshing['demandAnalysis']" (download)="downloadChart(demandChart, 'demand-supply')" (view)="viewChart('Demand vs Supply Analysis', 'Service demand vs worker supply', demandAnalysisChart)" (refresh)="refreshChart('demandAnalysis')">
+          <div chart-content class="chart-body">
+            <apx-chart #demandChart
+                [series]="demandAnalysisChart.series!"
+              [chart]="demandAnalysisChart.chart!"
+              [xaxis]="demandAnalysisChart.xaxis!"
+              [stroke]="demandAnalysisChart.stroke!"
+              [tooltip]="demandAnalysisChart.tooltip!"
+              [legend]="demandAnalysisChart.legend!"
+              [dataLabels]="demandAnalysisChart.dataLabels!"
+              [grid]="demandAnalysisChart.grid!"
+            />
+          </div>
+        </app-chart-card>
+      }
+      }
+    </div>
+  </ng-template>
+
+  <!-- Charts Row 1 -->
+  <div class="charts-grid-2">
+    @for (id of rowOne(); track id) {
+      <ng-container [ngTemplateOutlet]="chartSlot" [ngTemplateOutletContext]="{ $implicit: id }" />
+    }
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="charts-grid-3">
+    @for (id of rowTwo(); track id) {
+      <ng-container [ngTemplateOutlet]="chartSlot" [ngTemplateOutletContext]="{ $implicit: id }" />
+    }
+  </div>
+
+  <!-- Charts Row 3 -->
+  <div class="charts-grid-2">
+    @for (id of rowThree(); track id) {
+      <ng-container [ngTemplateOutlet]="chartSlot" [ngTemplateOutletContext]="{ $implicit: id }" />
+    }
+
+    <!-- Recent Bookings Quick View -->
+    <mat-card class="recent-card">
+      <mat-card-header>
+        <mat-card-title>Recent Bookings</mat-card-title>
+        <mat-card-subtitle>Latest service bookings</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="recent-list">
+          @for (booking of recentBookings(); track booking.id) {
+            <div class="recent-item">
+              <div class="recent-info">
+                <span class="recent-name">{{ booking.customerName }}</span>
+                <span class="recent-service">{{ booking.serviceType }}</span>
+              </div>
+              <span class="recent-status" [class]="'status-' + booking.status">
+                {{ booking.status }}
+              </span>
+            </div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

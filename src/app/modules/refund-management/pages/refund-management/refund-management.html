@@ -1,0 +1,45 @@
+<div class="page-container flex flex-col gap-6 p-6">
+  <app-page-header title="Refund Management" [showAddButton]="false">
+    <button actions mat-stroked-button color="primary" (click)="onFilterReset()" class="flex items-center gap-2 h-10 mr-2">
+      <mat-icon>restart_alt</mat-icon>
+      Reset Filters
+    </button>
+  </app-page-header>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <app-stat-card title="Total Refunds" [value]="stats().totalRefunds" prefix="₹" color="revenue" icon="currency_exchange" />
+    <app-stat-card title="Processed" [value]="stats().processedAmount" prefix="₹" color="workers" icon="check_circle" />
+    <app-stat-card title="Completed" [value]="stats().completedCount" color="workers" icon="verified" />
+    <app-stat-card title="Pending" [value]="stats().pendingCount" color="inventory" icon="pending_actions" />
+    <app-stat-card title="Failed" [value]="stats().failedCount" color="complaints" icon="error" />
+  </div>
+
+  <div class="page-toolbar">
+    <app-filter-panel
+      [config]="filterConfig"
+      [activeFilters]="activeFilters()"
+      (apply)="onFilterApply($event)"
+      (reset)="onFilterReset()" />
+    <app-search-bar
+      placeholder="Search refunds..."
+      [value]="initialSearch"
+      (searchChange)="onSearch($event)" />
+  </div>
+
+  <mat-card class="table-card overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm rounded-xl">
+    <app-data-table 
+      [columns]="columns" 
+      [data]="data()" 
+      [totalItems]="totalCount()" 
+      [pageSize]="pageSize()"
+      [sortActive]="sortColumn()"
+      [sortDirection]="sortDirection()"
+      [actions]="['view', 'retry']"
+      [pageIndex]="pageNumber() - 1" 
+      [isLoading]="isLoading()" 
+      (pageChange)="onPageChange($event)" 
+      (sortChange)="onSortChange($event)"
+      (viewItem)="onView($event)"
+      (customAction)="onCustomAction($event)" />
+  </mat-card>
+</div>

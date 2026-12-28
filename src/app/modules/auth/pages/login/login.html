@@ -1,0 +1,56 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-header">
+      <mat-icon class="brand-icon">home_repair_service</mat-icon>
+      <h1>Rapid Help</h1>
+      <p>Secure operations console</p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="error-banner">
+        <mat-icon>error</mat-icon>
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <form (ngSubmit)="onLogin()" class="login-form">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" [(ngModel)]="email" name="email" placeholder="Enter your email" />
+        <mat-icon matPrefix>email</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Password</mat-label>
+        <input matInput [type]="hidePassword() ? 'password' : 'text'" [(ngModel)]="password" name="password" placeholder="Enter your password" />
+        <mat-icon matPrefix>lock</mat-icon>
+        <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())">
+          <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <div class="form-options">
+        <mat-checkbox [(ngModel)]="rememberMe" name="remember">Remember me</mat-checkbox>
+        <a class="forgot-link" routerLink="/auth/forgot-password">Forgot password?</a>
+      </div>
+
+      <button mat-flat-button color="primary" type="submit" class="login-btn" [disabled]="isLoading()">
+        @if (isLoading()) {
+          <mat-spinner diameter="20" />
+        } @else {
+          Sign In
+        }
+      </button>
+    </form>
+
+    <div class="signup-prompt">
+      Don't have an account? <a (click)="onRegisterRedirect()">Sign Up</a>
+    </div>
+
+    <div class="login-footer">
+      <p>Protected access · Rapid Help Operations</p>
+    </div>
+  </div>
+</div>
+
+

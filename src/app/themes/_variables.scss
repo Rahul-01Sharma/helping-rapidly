@@ -1,0 +1,52 @@
+// Rapid Help Brand Colors
+$rh-primary-dark: #990000;
+$rh-primary: #FF0000;
+$rh-secondary: #CC0000;
+$rh-gold-accent: #FFFFFF;
+$rh-light-gold: #FFF1F1;
+$rh-success: #16A34A;
+$rh-warning: #F59E0B;
+$rh-danger: #DC2626;
+$rh-background: #F7F7F8;
+$rh-card: #FFFFFF;
+$rh-text-primary: #181818;
+$rh-text-secondary: #606060;
+$rh-border: #E5E5E5;
+
+// Dark Theme Colors
+$rh-dark-background: #0F172A;
+$rh-dark-card: #1E293B;
+$rh-dark-surface: #334155;
+$rh-dark-text-primary: #F1F5F9;
+$rh-dark-text-secondary: #94A3B8;
+$rh-dark-border: #475569;
+
+// Sidebar
+$rh-sidebar-width: 260px;
+$rh-sidebar-collapsed-width: 72px;
+$rh-header-height: 64px;
+
+// Breakpoints
+$rh-breakpoint-sm: 640px;
+$rh-breakpoint-md: 768px;
+$rh-breakpoint-lg: 1024px;
+$rh-breakpoint-xl: 1280px;
+$rh-breakpoint-2xl: 1536px;
+
+// Shadows
+$rh-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+$rh-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+$rh-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+$rh-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+
+// Border Radius
+$rh-radius-sm: 6px;
+$rh-radius-md: 8px;
+$rh-radius-lg: 12px;
+$rh-radius-xl: 16px;
+$rh-radius-full: 9999px;
+
+// Transitions
+$rh-transition-fast: 150ms ease;
+$rh-transition-normal: 250ms ease;
+$rh-transition-slow: 350ms ease;

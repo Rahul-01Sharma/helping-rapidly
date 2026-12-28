@@ -1,0 +1,201 @@
+<div class="page-container">
+  <!-- Spinner Loader Overlay -->
+  @if (isLoading() && data().length === 0) {
+    <div class="page-loader-overlay">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  }
+
+  <!-- Page Header -->
+  <app-page-header
+    title="Supplier Warehouse"
+    [showAddButton]="true"
+    addButtonText="Add Stock"
+    (addButtonClick)="onAddNew()"
+    [showExportButtons]="true"
+    [isExportingExcel]="isExportingExcel()"
+    [isExportingPdf]="isExportingPdf()"
+    (exportExcelClick)="onExportExcel()"
+    (exportPdfClick)="onExportPdf()"
+  >
+  </app-page-header>
+
+  <!-- Clickable Summary Cards -->
+  <div class="stats-grid">
+    @for (stat of statCards; track stat.title) {
+      <div
+        class="clickable-card"
+        [class.selected-card]="selectedCard() === stat.title"
+        (click)="onStatCardClick(stat.title)"
+      >
+        <app-stat-card
+          [title]="stat.title"
+          [value]="stat.value"
+          [icon]="stat.icon"
+          [color]="$any(stat.color)"
+        />
+      </div>
+    }
+  </div>
+
+  <!-- Search Toolbar -->
+  <div class="page-toolbar mb-4">
+    <app-filter-panel [hasExternalFilters]="hasExternalFilters()" 
+    [config]="filterConfig()"
+    [activeFilters]="activeFilters()"
+    (apply)="onFilterApply($event)"
+    (reset)="onFilterReset()"
+  />
+      <app-search-bar [filterConfig]="filterConfig()" [activeFilters]="activeFilters()" (filtersChange)="onFilterApply($event)" (searchChange)="onSearch($event)" placeholder="Search stock items..." />
+  </div>
+
+  <!-- Modern Material Table -->
+  <mat-card class="table-card">
+    <div class="table-wrapper table-scroll-region" tabindex="0" role="region" aria-label="Table records">
+      <table
+        mat-table
+        [dataSource]="data()"
+        matSort
+        (matSortChange)="onSortChange($event)"
+        class="w-full"
+      >
+        <!-- Product Image Column -->
+        <ng-container matColumnDef="productImage">
+          <th mat-header-cell *matHeaderCellDef>Image</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="image-avatar-container">
+              @if (row.sparePartName) {
+                <span class="fallback-letter">{{ row.sparePartName[0] | uppercase }}</span>
+              } @else {
+                <mat-icon class="fallback-icon">inventory</mat-icon>
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Product Name Column -->
+        <ng-container matColumnDef="productName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Product Name</th>
+          <td mat-cell *matCellDef="let row" class="font-semibold text-gray-900 dark:text-white">
+            {{ row.productName }}
+          </td>
+        </ng-container>
+
+        <!-- SKU Column -->
+        <ng-container matColumnDef="sku">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>SKU</th>
+          <td mat-cell *matCellDef="let row">{{ row.sku }}</td>
+        </ng-container>
+
+        <!-- Category Column -->
+        <ng-container matColumnDef="category">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Category</th>
+          <td mat-cell *matCellDef="let row">{{ row.category }}</td>
+        </ng-container>
+
+        <!-- Warehouse Column -->
+        <ng-container matColumnDef="warehouse">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Warehouse</th>
+          <td mat-cell *matCellDef="let row">{{ row.warehouseName }}</td>
+        </ng-container>
+
+        <!-- Quantity Column -->
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+          <td mat-cell *matCellDef="let row" class="font-bold">
+            {{ row.quantity }}
+          </td>
+        </ng-container>
+
+        <!-- Minimum Qty Column -->
+        <ng-container matColumnDef="minimumQty">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Min Qty</th>
+          <td mat-cell *matCellDef="let row" class="text-gray-500">{{ row.minimumQty }}</td>
+        </ng-container>
+
+        <!-- Status Chip Column -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let row">
+            @let s = stockStatus(row.quantity);
+            <app-status-badge [status]="s.label" [type]="s.type" />
+          </td>
+        </ng-container>
+
+        <!-- Updated Date Column -->
+        <ng-container matColumnDef="updatedDate">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Updated Date</th>
+          <td mat-cell *matCellDef="let row">{{ row.updatedDate | date: 'mediumDate' }}</td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions-header">Actions</th>
+          <td mat-cell *matCellDef="let row" class="actions-cell">
+            <button
+              mat-icon-button
+              [matMenuTriggerFor]="menu"
+              matTooltip="More actions"
+              aria-label="Stock Actions"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu" class="record-action-menu">
+              <button mat-menu-item (click)="onView(row)">
+                <mat-icon>visibility</mat-icon>
+                <span>View</span>
+              </button>
+              <button mat-menu-item (click)="onEdit(row)">
+                <mat-icon>edit</mat-icon>
+                <span>Edit</span>
+              </button>
+              <button mat-menu-item (click)="onUpdateStock(row)">
+                <mat-icon>settings_backup_restore</mat-icon>
+                <span>Update Stock</span>
+              </button>
+              <button mat-menu-item (click)="onDelete(row)" class="text-danger">
+                <mat-icon class="text-danger">delete</mat-icon>
+                <span class="text-danger">Delete</span>
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"></tr>
+      </table>
+
+      <!-- Skeleton Loaders -->
+      @if (isLoading() && data().length > 0) {
+        <div class="table-skeleton-overlay">
+          <div class="skeleton-progress"></div>
+        </div>
+      }
+
+      <!-- Empty State -->
+      @if (data().length === 0 && !isLoading()) {
+        <div class="empty-state-container">
+          <div class="empty-state-icon">
+            <mat-icon>inventory_2</mat-icon>
+          </div>
+          <h3>No Products Found</h3>
+          <p>Try changing filters, clearing your search, or add inventory to get started.</p>
+          <button mat-flat-button color="primary" (click)="onAddNew()">
+            <mat-icon>add</mat-icon>
+            Add New Inventory
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Table Paginator -->
+    <mat-paginator
+      [length]="totalCount()"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageNumber() - 1"
+      [pageSizeOptions]="[5, 10, 25, 50]"
+      (page)="onPageChange($event)"
+      showFirstLastButtons
+    ></mat-paginator>
+  </mat-card>
+</div>

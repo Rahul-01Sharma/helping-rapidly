@@ -1,0 +1,72 @@
+<div class="dialog-header">
+  <div>
+    <h2 mat-dialog-title>{{ viewOnly ? 'Service Charge Sheet Details' : (isEdit ? 'Edit Service Charge Sheet' : 'Create Service Charge Sheet') }}</h2>
+    <p>Manage the charge title and all nested service and labour charges.</p>
+  </div>
+  <button mat-icon-button mat-dialog-close aria-label="Close"><mat-icon>close</mat-icon></button>
+</div>
+
+<mat-dialog-content>
+  @if (loading) {
+    <div class="loading-state"><mat-icon class="spin">autorenew</mat-icon> Loading charge sheet...</div>
+  } @else {
+    <form [formGroup]="form" class="sheet-form">
+      <div class="general-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Charge title</mat-label>
+          <input matInput formControlName="title" />
+          @if (form.controls.title.hasError('required')) { <mat-error>Title is required.</mat-error> }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Subcategory</mat-label>
+          <mat-select formControlName="subCategoryId">
+            <app-multiselect-tools label="Subcategory" />
+            @for (category of subCategories; track category.id) {
+              <mat-option [value]="category.id">{{ category.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>Subcategory is required.</mat-error>
+        </mat-form-field>
+        <mat-checkbox formControlName="isActive">Active charge title</mat-checkbox>
+      </div>
+
+      <div class="rows-heading">
+        <div><h3>Charge rows</h3><p>Saving an edit replaces the previous rows with this complete list.</p></div>
+        @if (!viewOnly) { <button type="button" mat-stroked-button color="primary" (click)="addRow()"><mat-icon>add</mat-icon>Add row</button> }
+      </div>
+
+      <div formArrayName="serviceChargeSheets" class="charge-rows">
+        @for (row of rows.controls; track row; let i = $index) {
+          <div class="charge-row" [formGroupName]="i">
+            <span class="row-number">{{ i + 1 }}</span>
+            <mat-form-field appearance="outline" class="description">
+              <mat-label>Description</mat-label>
+              <textarea matInput formControlName="description" maxlength="500" rows="2"></textarea>
+              <mat-hint align="end">{{ row.get('description')?.value?.length || 0 }}/500</mat-hint>
+              <mat-error>Description is required (maximum 500 characters).</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Service charge</mat-label>
+              <span matTextPrefix>₹&nbsp;</span><input matInput type="number" min="0" formControlName="serviceCharge" />
+              <mat-error>Enter zero or a positive amount.</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Labour charge</mat-label>
+              <span matTextPrefix>₹&nbsp;</span><input matInput type="number" min="0" formControlName="labourCharge" />
+              <mat-error>Enter zero or a positive amount.</mat-error>
+            </mat-form-field>
+            <mat-checkbox formControlName="isActive">Active</mat-checkbox>
+            @if (!viewOnly) { <button type="button" mat-icon-button class="remove" (click)="removeRow(i)" aria-label="Remove charge row"><mat-icon>delete_outline</mat-icon></button> }
+          </div>
+        } @empty {
+          <div class="empty-rows"><mat-icon>receipt_long</mat-icon><span>No charge rows. The API permits an empty list.</span></div>
+        }
+      </div>
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>{{ viewOnly ? 'Close' : 'Cancel' }}</button>
+  @if (!viewOnly) { <button mat-flat-button color="primary" [disabled]="saving || loading" (click)="submit()">{{ saving ? 'Saving...' : (isEdit ? 'Save changes' : 'Create sheet') }}</button> }
+</mat-dialog-actions>

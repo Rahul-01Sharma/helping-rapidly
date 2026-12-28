@@ -1,0 +1,56 @@
+:host { display: flex; flex-direction: column; min-height: 0; max-height: inherit; overflow: hidden; color: #17212b; background: #fff; }
+.dialog-header { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 28px 20px; border-bottom: 1px solid #e8edf2; }
+.eyebrow { color: #64748b; font-size: 10px; font-weight: 700; letter-spacing: .14em; }
+.heading-copy h2 { padding: 0; margin: 4px 0 0; font-size: 24px; font-weight: 650; line-height: 1.3; color: #17212b; }
+.heading-copy h2::before { display: none; }
+.dialog-content { padding: 24px 28px; max-height: none; min-height: 0; color: #17212b; }
+.service-summary { display: flex; gap: 24px; align-items: center; }
+.service-image { width: 156px; height: 120px; flex: 0 0 156px; border-radius: 12px; overflow: hidden; background: #f1f5f9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #64748b; font-size: 12px; }
+.service-image img { width: 100%; height: 100%; object-fit: contain; }
+.service-image > mat-icon { width: 32px; height: 32px; font-size: 32px; }
+.summary-copy { min-width: 0; }
+h3 { font-size: 26px; font-weight: 650; line-height: 1.25; margin: 10px 0; overflow-wrap: anywhere; }
+.service-type { display: flex; align-items: center; gap: 6px; color: #64748b; font-size: 14px; margin: 0; overflow-wrap: anywhere; }
+.service-type mat-icon { font-size: 17px; height: 17px; width: 17px; flex-shrink: 0; }
+.status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 600; }
+.status.active { background: #ecfdf5; color: #047857; }
+.status.inactive { background: #fff1f2; color: #be123c; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+dl, dd { margin: 0; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.metric { padding: 16px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
+.metric.price { background: #fff7f7; border-color: #fee2e2; }
+.metric dt { display: flex; align-items: center; gap: 6px; color: #64748b; font-size: 12px; }
+.metric dt mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.metric dd { margin-top: 8px; font-size: 22px; font-weight: 650; overflow-wrap: anywhere; }
+.metric.price dd { color: #b91c1c; }
+.metric dd span { color: #64748b; font-size: 13px; font-weight: 400; }
+.detail-section { margin-top: 24px; }
+h4 { margin: 0 0 12px; font-size: 14px; font-weight: 650; }
+.description { margin: 0; line-height: 1.7; color: #475569; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.booking-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.booking-item { display: flex; align-items: flex-start; gap: 10px; border: 1px solid #e2e8f0; padding: 14px 12px; border-radius: 10px; }
+.booking-item > mat-icon { color: #64748b; font-size: 20px; width: 20px; height: 20px; flex-shrink: 0; }
+dt { font-size: 12px; color: #64748b; }
+.booking-item dd { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.record-section { padding-top: 20px; border-top: 1px solid #e8edf2; }
+.record-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.record-grid dd { margin-top: 5px; font-size: 13px; color: #334155; overflow-wrap: anywhere; }
+.dialog-footer { padding: 16px 28px; border-top: 1px solid #e8edf2; justify-content: space-between; flex-shrink: 0; gap: 12px; }
+.dialog-footer > span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #64748b; }
+.dialog-footer mat-icon { font-size: 15px; height: 15px; width: 15px; }
+.dialog-footer button { min-width: 96px; }
+@media (max-width: 600px) {
+  .dialog-header { padding: 18px; }
+  .dialog-content { padding: 18px; }
+  .dialog-footer { padding: 14px 18px; }
+  .service-summary { gap: 14px; align-items: flex-start; }
+  .service-image { width: 80px; height: 88px; flex-basis: 80px; }
+  .service-image span { display: none; }
+  h3 { font-size: 20px; }
+  .metrics { gap: 8px; }
+  .metric { padding: 12px 8px; }
+  .metric dd { font-size: 18px; }
+  .metric dt mat-icon { display: none; }
+  .booking-grid, .record-grid { grid-template-columns: minmax(0, 1fr); }
+}

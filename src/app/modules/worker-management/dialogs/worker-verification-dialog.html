@@ -1,0 +1,393 @@
+<div class="flex items-start justify-between px-6 py-4 border-b border-gray-100">
+  <div class="flex items-center gap-3">
+    <div class="p-2 bg-red-50 rounded-lg">
+      <mat-icon class="text-red-600">verified_user</mat-icon>
+    </div>
+    <div class="flex flex-col">
+      <h2 mat-dialog-title class="!p-0 !m-0 text-lg font-bold text-gray-800">Verify Worker</h2>
+      <span class="text-xs text-gray-500 font-medium">{{ data.worker.firstName }} {{ data.worker.lastName }} • {{ onboardingDetails()?.workerCode || data.worker.workerCode }}</span>
+    </div>
+  </div>
+  <button mat-icon-button (click)="onClose()" class="text-gray-400 hover:text-gray-600">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="!p-6 !max-h-[75vh] overflow-x-hidden custom-scrollbar">
+  <div class="flex flex-col gap-6">
+
+    <!-- WORKER SUMMARY CARD -->
+    <div class="p-4 rounded-xl bg-white border border-gray-200 shadow-sm flex flex-col md:flex-row items-center gap-6">
+      <div class="flex items-center gap-4">
+        @if (data.worker.profileImageUrl) {
+          <img [src]="data.worker.profileImageUrl" alt="Profile" class="w-16 h-16 rounded-full object-cover border-2 border-white shadow-sm ring-1 ring-gray-100" />
+        } @else {
+          <div class="w-16 h-16 rounded-full bg-gray-100 border-2 border-white shadow-sm ring-1 ring-gray-100 flex items-center justify-center text-gray-400">
+            <mat-icon class="scale-125">person</mat-icon>
+          </div>
+        }
+        <div class="flex flex-col">
+          <h3 class="text-base font-bold text-gray-900">{{ data.worker.firstName }} {{ data.worker.lastName }}</h3>
+          <span class="text-xs text-gray-500 font-mono">{{ onboardingDetails()?.workerCode || data.worker.workerCode }}</span>
+        </div>
+      </div>
+      
+      <div class="hidden md:block w-px h-12 bg-gray-200"></div>
+
+      <div class="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4 w-full text-sm">
+        <div class="flex flex-col">
+          <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-1">Skill</span>
+          <span class="font-medium text-gray-800 truncate">{{ data.worker.primaryServiceCategoryName || 'N/A' }}</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-1">Phone</span>
+          <span class="font-medium text-gray-800">{{ data.worker.phoneNumber || '—' }}</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-1">Email</span>
+          <span class="font-medium text-gray-800 truncate" [title]="data.worker.email">{{ data.worker.email || '—' }}</span>
+        </div>
+        <div class="flex flex-col items-start">
+          <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-1">Status</span>
+          <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full border" [class]="getOnboardingStatusBadgeClass(currentOnboardingStatus())">
+            {{ getOnboardingStatusName(currentOnboardingStatus()) }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT (Checklist + Review Action) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      
+      <!-- LEFT: Verification Checklist -->
+      <div class="p-5 rounded-xl bg-white border border-gray-200 shadow-sm flex flex-col h-full">
+        <div class="flex items-center gap-2 border-b border-gray-100 pb-3 mb-4">
+          <mat-icon class="text-gray-500 text-sm w-4 h-4 text-[18px]">checklist</mat-icon>
+          <h4 class="font-bold text-gray-800 text-sm">Verification Checklist</h4>
+        </div>
+        
+        <div class="flex flex-col gap-3.5 text-sm flex-1">
+          <!-- OTP -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <mat-icon [class]="onboardingDetails()?.otpVerifiedAt ? 'text-red-600' : 'text-gray-300'" class="text-[20px] w-5 h-5">check_circle</mat-icon>
+              <span class="text-gray-700 font-medium text-xs">OTP Verified</span>
+            </div>
+            <span class="text-[10px] text-gray-500 bg-gray-50 px-2 py-0.5 rounded-md" *ngIf="onboardingDetails()?.otpVerifiedAt">{{ onboardingDetails()?.otpVerifiedAt | date:'shortDate' }}</span>
+          </div>
+
+          <!-- Selfie -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <mat-icon [class]="onboardingDetails()?.selfieImageUrl ? 'text-red-600' : 'text-gray-300'" class="text-[20px] w-5 h-5">check_circle</mat-icon>
+              <span class="text-gray-700 font-medium text-xs">Selfie Uploaded</span>
+            </div>
+            <a [href]="onboardingDetails()?.selfieImageUrl" target="_blank" class="text-[11px] text-red-600 hover:text-red-800 font-medium flex items-center gap-1" *ngIf="onboardingDetails()?.selfieImageUrl"><mat-icon class="text-[14px] w-3.5 h-3.5">visibility</mat-icon> View</a>
+          </div>
+
+          <!-- Aadhaar -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <mat-icon [class]="onboardingDetails()?.aadhaar?.status === 'Approved' ? 'text-red-600' : (onboardingDetails()?.aadhaar?.status === 'Rejected' ? 'text-red-500' : 'text-gray-300')" class="text-[20px] w-5 h-5">check_circle</mat-icon>
+              <span class="text-gray-700 font-medium text-xs">Aadhaar Verification</span>
+            </div>
+            <span class="font-semibold text-[10px] px-2 py-0.5 rounded-md" 
+                  [class]="onboardingDetails()?.aadhaar?.status === 'Approved' ? 'bg-red-50 text-red-700' : (onboardingDetails()?.aadhaar?.status === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-gray-50 text-gray-500')">
+              {{ onboardingDetails()?.aadhaar?.status || 'Pending' }}
+            </span>
+          </div>
+
+          <!-- PAN -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <mat-icon [class]="onboardingDetails()?.pan?.status === 'Approved' ? 'text-red-600' : (onboardingDetails()?.pan?.status === 'Rejected' ? 'text-red-500' : 'text-gray-300')" class="text-[20px] w-5 h-5">check_circle</mat-icon>
+              <span class="text-gray-700 font-medium text-xs">PAN Verification</span>
+            </div>
+            <span class="font-semibold text-[10px] px-2 py-0.5 rounded-md" 
+                  [class]="onboardingDetails()?.pan?.status === 'Approved' ? 'bg-red-50 text-red-700' : (onboardingDetails()?.pan?.status === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-gray-50 text-gray-500')">
+              {{ onboardingDetails()?.pan?.status || 'Pending' }}
+            </span>
+          </div>
+
+          <!-- Bank -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <mat-icon [class]="onboardingDetails()?.bank?.status === 'Approved' ? 'text-red-600' : (onboardingDetails()?.bank?.status === 'Rejected' ? 'text-red-500' : 'text-gray-300')" class="text-[20px] w-5 h-5">check_circle</mat-icon>
+              <span class="text-gray-700 font-medium text-xs">Bank Verification</span>
+            </div>
+            <span class="font-semibold text-[10px] px-2 py-0.5 rounded-md" 
+                  [class]="onboardingDetails()?.bank?.status === 'Approved' ? 'bg-red-50 text-red-700' : (onboardingDetails()?.bank?.status === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-gray-50 text-gray-500')">
+              {{ onboardingDetails()?.bank?.status || 'Pending' }}
+            </span>
+          </div>
+
+          <!-- Police -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <mat-icon [class]="onboardingDetails()?.police?.status === 'Approved' ? 'text-red-600' : (onboardingDetails()?.police?.status === 'Rejected' ? 'text-red-500' : 'text-gray-300')" class="text-[20px] w-5 h-5">check_circle</mat-icon>
+              <span class="text-gray-700 font-medium text-xs">Police Verification</span>
+            </div>
+            <span class="font-semibold text-[10px] px-2 py-0.5 rounded-md" 
+                  [class]="onboardingDetails()?.police?.status === 'Approved' ? 'bg-red-50 text-red-700' : (onboardingDetails()?.police?.status === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-gray-50 text-gray-500')">
+              {{ onboardingDetails()?.police?.status || 'Pending' }}
+            </span>
+          </div>
+
+          <!-- Medical -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <mat-icon [class]="onboardingDetails()?.medical?.submitted ? 'text-red-600' : 'text-gray-300'" class="text-[20px] w-5 h-5">check_circle</mat-icon>
+              <span class="text-gray-700 font-medium text-xs">Medical Declaration</span>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md" [class]="onboardingDetails()?.medical?.isFit ? 'bg-red-50 text-red-700' : 'bg-red-50 text-red-700'" *ngIf="onboardingDetails()?.medical?.submitted">
+              {{ onboardingDetails()?.medical?.isFit ? 'Fit' : 'Unfit' }}
+            </span>
+          </div>
+
+          <!-- Training -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <mat-icon [class]="onboardingDetails()?.trainingCompleted ? 'text-red-600' : 'text-gray-300'" class="text-[20px] w-5 h-5">check_circle</mat-icon>
+              <span class="text-gray-700 font-medium text-xs">Training Completed</span>
+            </div>
+            <span class="text-[10px] text-gray-600 font-medium bg-gray-50 px-2 py-0.5 rounded-md" *ngIf="onboardingDetails()">
+              {{ onboardingDetails()?.trainingCompletedCount || 0 }}/{{ onboardingDetails()?.totalTrainingVideos || 0 }} Videos
+            </span>
+          </div>
+
+          <!-- Declarations -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <mat-icon [class]="onboardingDetails()?.declarationsAccepted ? 'text-red-600' : 'text-gray-300'" class="text-[20px] w-5 h-5">check_circle</mat-icon>
+              <span class="text-gray-700 font-medium text-xs">Declarations Accepted</span>
+            </div>
+            <span class="font-semibold text-[10px] bg-red-50 text-red-700 px-2 py-0.5 rounded-md" *ngIf="onboardingDetails()?.declarationsAccepted">Accepted</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Review Action -->
+      <div class="flex flex-col h-full">
+        @if (canReview()) {
+          <div class="p-5 rounded-xl bg-red-50/60 border border-red-200 shadow-sm flex-1 flex flex-col">
+            <div class="flex items-center gap-2 border-b border-red-100 pb-3 mb-4">
+              <mat-icon class="text-red-600 text-sm w-4 h-4 text-[18px]">admin_panel_settings</mat-icon>
+              <h4 class="font-bold text-red-900 text-sm">Review Action</h4>
+            </div>
+            
+            <p class="text-xs text-red-800 mb-3">Provide remarks and choose to approve or reject this worker's application.</p>
+            
+            <div class="flex-1 flex flex-col">
+              <mat-form-field appearance="outline" class="w-full text-sm flex-1">
+                <mat-label>Admin Remarks / Rejection Reason</mat-label>
+                <textarea matInput [(ngModel)]="adminRemarks" rows="5" placeholder="Enter remarks here..." class="resize-none"></textarea>
+              </mat-form-field>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-2">
+              <button mat-flat-button color="primary" class="flex-1 !h-10" (click)="verifyWorker(true)">
+                Approve & Generate Code
+              </button>
+              <button mat-stroked-button color="warn" class="px-6 !h-10 bg-white" (click)="verifyWorker(false)">
+                Reject
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="p-5 rounded-xl bg-gray-50 border border-gray-200 shadow-sm flex-1 flex flex-col items-center justify-center text-center h-full min-h-[250px]">
+            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-100 mb-3">
+              <mat-icon class="text-gray-400">lock</mat-icon>
+            </div>
+            <h4 class="font-bold text-gray-800 text-sm">Action Locked</h4>
+            <p class="text-xs text-gray-500 mt-1 max-w-[250px]">
+              This worker has already been {{ getOnboardingStatusName(currentOnboardingStatus()) | lowercase }}. 
+              No further review actions can be taken.
+            </p>
+          </div>
+        }
+      </div>
+      
+    </div>
+
+    <!-- DOCUMENT SECTION -->
+    <div class="flex flex-col mt-2">
+      <div class="flex items-center gap-3 mb-4">
+        <h3 class="font-bold text-gray-800 text-sm">Verification Documents</h3>
+        <div class="h-px bg-gray-200 flex-1"></div>
+      </div>
+      
+      @if (isLoading()) {
+        <div class="flex flex-col items-center py-12 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+          <mat-spinner diameter="32"></mat-spinner>
+          <p class="text-xs text-gray-500 mt-3 font-medium">Loading documents and verification details...</p>
+        </div>
+      } @else if (documents().length === 0) {
+        <div class="flex flex-col items-center justify-center py-12 text-gray-500 bg-gray-50 border border-dashed border-gray-300 rounded-xl">
+          <mat-icon class="text-4xl text-gray-300 mb-2">folder_off</mat-icon>
+          <p class="text-sm font-medium text-gray-700">No documents uploaded</p>
+          <p class="text-xs text-gray-400 mt-1">This worker hasn't uploaded any verification documents yet.</p>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 gap-4">
+          @for (doc of documents(); track doc.id) {
+            <div class="p-5 rounded-xl border border-gray-200 bg-white shadow-sm flex flex-col gap-4">
+              
+              <!-- Document Header -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-100 pb-3 gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="p-1.5 bg-red-50 rounded-lg border border-red-100">
+                    <mat-icon class="text-red-600 text-[20px] w-5 h-5">description</mat-icon>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-gray-800 text-sm">{{ getDocumentTypeName(doc.documentType) }}</h4>
+                    @if (doc.expiresOn) {
+                      <span class="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5"><mat-icon class="text-[12px] w-3 h-3">event</mat-icon> Expires: {{ doc.expiresOn | date }}</span>
+                    }
+                  </div>
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-md border" [class]="getStatusBadgeClass(doc.verificationStatus)">
+                  {{ getStatusName(doc.verificationStatus) }}
+                </span>
+              </div>
+
+              <!-- Document Body: Link & OCR details -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Left: View File -->
+                <div class="flex flex-col gap-2.5">
+                  <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Uploaded File</span>
+                  <div class="border border-gray-200 rounded-lg p-3 bg-gray-50 flex items-center justify-between group hover:bg-gray-100 transition-colors">
+                    <div class="flex items-center gap-2 overflow-hidden">
+                      <mat-icon class="text-gray-400 text-sm w-4 h-4 text-[18px]">insert_drive_file</mat-icon>
+                      <span class="text-xs text-gray-700 truncate font-medium">{{ doc.fileUrl.split('/').pop() }}</span>
+                    </div>
+                    <button mat-icon-button color="primary" class="scale-75 opacity-70 group-hover:opacity-100 transition-opacity bg-white shadow-sm border border-gray-200" (click)="downloadDocument(doc)">
+                      <mat-icon>download</mat-icon>
+                    </button>
+                  </div>
+                  <button (click)="openDocument(doc.id)" class="text-[11px] font-medium text-red-600 hover:text-red-800 flex items-center gap-1 mt-1 w-max bg-transparent border-none cursor-pointer p-0">
+                    <mat-icon class="text-[14px] w-3.5 h-3.5">open_in_new</mat-icon> Open document in new tab
+                  </button>
+                </div>
+
+                <!-- Right: OCR Details (If exists) -->
+                <div class="flex flex-col gap-2.5">
+                  <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">OCR Extracted Data</span>
+                  
+                  @if ((doc.documentType === 0 || doc.documentType === 'AadhaarFront') && onboardingDetails()?.Aadhaar?.OCRData) {
+                    <!-- Aadhaar OCR -->
+                    <div class="p-3.5 bg-red-50/40 border border-red-100 rounded-lg grid grid-cols-2 gap-y-2 gap-x-4 text-[11px]">
+                      <div class="col-span-2"><span class="text-gray-500 mb-0.5 block">Full Name</span> <span class="font-medium text-gray-800">{{ getParsedOcrData(onboardingDetails()?.Aadhaar?.OCRData)?.FullName }}</span></div>
+                      <div><span class="text-gray-500 mb-0.5 block">Aadhaar Number</span> <span class="font-medium text-gray-800 font-mono">{{ getParsedOcrData(onboardingDetails()?.Aadhaar?.OCRData)?.AadhaarNumberMasked }}</span></div>
+                      <div><span class="text-gray-500 mb-0.5 block">DOB / Gender</span> <span class="font-medium text-gray-800">{{ getParsedOcrData(onboardingDetails()?.Aadhaar?.OCRData)?.DateOfBirth | date }} ({{ getParsedOcrData(onboardingDetails()?.Aadhaar?.OCRData)?.Gender }})</span></div>
+                      <div class="col-span-2"><span class="text-gray-500 mb-0.5 block">Address</span> <span class="text-gray-800 leading-tight block">{{ getParsedOcrData(onboardingDetails()?.Aadhaar?.OCRData)?.Address }}</span></div>
+                    </div>
+                  } @else if ((doc.documentType === 2 || doc.documentType === 'PAN') && onboardingDetails()?.pan?.OCRData) {
+                    <!-- PAN OCR -->
+                    <div class="p-3.5 bg-red-50/40 border border-red-100 rounded-lg grid grid-cols-2 gap-y-2 gap-x-4 text-[11px]">
+                      <div class="col-span-2"><span class="text-gray-500 mb-0.5 block">Name on PAN</span> <span class="font-medium text-gray-800">{{ getParsedOcrData(onboardingDetails()?.pan?.OCRData)?.Name }}</span></div>
+                      <div><span class="text-gray-500 mb-0.5 block">PAN Number</span> <span class="font-medium text-gray-800 font-mono">{{ getParsedOcrData(onboardingDetails()?.pan?.OCRData)?.PanNumber }}</span></div>
+                      <div><span class="text-gray-500 mb-0.5 block">DOB</span> <span class="font-medium text-gray-800">{{ getParsedOcrData(onboardingDetails()?.pan?.OCRData)?.DateOfBirth | date }}</span></div>
+                    </div>
+                  } @else if ((doc.documentType === 3 || doc.documentType === 'BankPassbook') && onboardingDetails()?.bank?.OCRData) {
+                    <!-- Bank OCR -->
+                    <div class="p-3.5 bg-red-50/40 border border-red-100 rounded-lg grid grid-cols-2 gap-y-2 gap-x-4 text-[11px]">
+                      <div class="col-span-2"><span class="text-gray-500 mb-0.5 block">Account Holder</span> <span class="font-medium text-gray-800">{{ getParsedOcrData(onboardingDetails()?.bank?.OCRData)?.AccountHolderName }}</span></div>
+                      <div><span class="text-gray-500 mb-0.5 block">Account Number</span> <span class="font-medium text-gray-800 font-mono">{{ getParsedOcrData(onboardingDetails()?.bank?.OCRData)?.AccountNumber }}</span></div>
+                      <div><span class="text-gray-500 mb-0.5 block">IFSC Code</span> <span class="font-medium text-gray-800 font-mono">{{ getParsedOcrData(onboardingDetails()?.bank?.OCRData)?.IfscCode }}</span></div>
+                      <div class="col-span-2"><span class="text-gray-500 mb-0.5 block">Bank & Branch</span> <span class="text-gray-800 leading-tight block">{{ getParsedOcrData(onboardingDetails()?.bank?.OCRData)?.BankName }} - {{ getParsedOcrData(onboardingDetails()?.bank?.OCRData)?.BranchName }}</span></div>
+                    </div>
+                  } @else {
+                    <div class="p-3.5 bg-gray-50 border border-gray-100 rounded-lg flex items-center gap-2 text-xs text-gray-400 h-[72px]">
+                      <mat-icon class="text-[18px] w-4.5 h-4.5">info_outline</mat-icon>
+                      <span>No OCR data available.</span>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Document Verification Actions (Only show for pending verifications) -->
+              @if (doc.verificationStatus !== 1 && doc.verificationStatus !== 'Approved') {
+                <div class="border-t border-gray-100 pt-4 mt-1 flex flex-col sm:flex-row items-stretch sm:items-start justify-between gap-4 bg-gray-50/50 -mx-5 -mb-5 p-5 rounded-b-xl">
+                  <mat-form-field appearance="outline" class="flex-1 text-xs">
+                    <mat-label>Document Rejection Reason</mat-label>
+                    <input matInput [(ngModel)]="rejectionReasons[doc.id]" placeholder="Enter reason if rejecting..." />
+                  </mat-form-field>
+                  <div class="flex gap-2 shrink-0 sm:mt-2">
+                    <button mat-flat-button color="primary" class="text-xs px-5" (click)="approveDoc(doc.id)">Approve Doc</button>
+                    <button mat-stroked-button color="warn" class="text-xs px-5 bg-white" (click)="rejectDoc(doc.id)">Reject Doc</button>
+                  </div>
+                </div>
+              } @else if (doc.rejectionReason) {
+                <div class="mt-2 text-[11px] text-red-600 bg-red-50/80 p-3 border border-red-100 rounded-lg flex gap-2 items-start">
+                  <mat-icon class="text-[16px] w-4 h-4 shrink-0 mt-0.5">error_outline</mat-icon>
+                  <div>
+                    <strong class="block mb-0.5 text-red-800">Rejection Reason:</strong> 
+                    {{ doc.rejectionReason }}
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Compliance declarations detailed view -->
+      @if (onboardingDetails()?.medical?.submitted || onboardingDetails()?.insurance?.submitted) {
+        <div class="mt-8 flex flex-col">
+          <div class="flex items-center gap-3 mb-4">
+            <h3 class="font-bold text-gray-800 text-sm">Medical & Insurance Declarations</h3>
+            <div class="h-px bg-gray-200 flex-1"></div>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Medical -->
+            <div class="flex flex-col gap-3 p-4 bg-white border border-gray-200 shadow-sm rounded-xl" *ngIf="onboardingDetails()?.medical?.submitted">
+              <div class="flex items-center gap-2 border-b border-gray-100 pb-2">
+                <mat-icon class="text-red-600 text-[18px] w-4.5 h-4.5">health_and_safety</mat-icon>
+                <span class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Medical Fitness</span>
+              </div>
+              <div class="text-sm flex items-center justify-between">
+                <span class="text-gray-600 font-medium">Declared Fit:</span> 
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold" [class]="onboardingDetails()?.medical?.isFit ? 'bg-red-50 text-red-700' : 'bg-red-50 text-red-700'">
+                  {{ onboardingDetails()?.medical?.isFit ? 'Yes' : 'No' }}
+                </span>
+              </div>
+              <div *ngIf="onboardingDetails()?.medical?.certificateUrl" class="mt-auto pt-2">
+                <a [href]="config.apiBaseUrl + onboardingDetails()?.medical?.certificateUrl" target="_blank" class="text-[11px] font-medium text-red-600 hover:text-red-800 flex items-center gap-1 bg-red-50 px-3 py-1.5 rounded-lg w-max transition-colors">
+                  <mat-icon class="text-[14px] w-3.5 h-3.5">visibility</mat-icon> View Fitness Certificate
+                </a>
+              </div>
+            </div>
+
+            <!-- Insurance -->
+            <div class="flex flex-col gap-3 p-4 bg-white border border-gray-200 shadow-sm rounded-xl" *ngIf="onboardingDetails()?.insurance?.submitted">
+              <div class="flex items-center gap-2 border-b border-gray-100 pb-2">
+                <mat-icon class="text-red-600 text-[18px] w-4.5 h-4.5">verified</mat-icon>
+                <span class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Medical Insurance</span>
+              </div>
+              <div class="text-sm flex items-center justify-between">
+                <span class="text-gray-600 font-medium">Purchased Insurance:</span>
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold border" [class]="onboardingDetails()?.insurance?.wouldPurchase ? 'bg-red-50 text-red-700 border-red-200' : 'bg-red-50 text-red-700 border-red-200'">
+                  {{ onboardingDetails()?.insurance?.wouldPurchase ? 'Yes' : 'Waiver Accepted' }}
+                </span>
+              </div>
+              <div *ngIf="onboardingDetails()?.insurance?.wouldPurchase" class="mt-1 bg-gray-50 border border-gray-100 rounded-lg p-3 grid grid-cols-2 gap-2 text-[11px] text-gray-700">
+                <div><span class="text-gray-400 block mb-0.5">Provider</span> <span class="font-medium">{{ onboardingDetails()?.insurance?.provider }}</span></div>
+                <div><span class="text-gray-400 block mb-0.5">Policy No</span> <span class="font-medium">{{ onboardingDetails()?.insurance?.policyNumber }}</span></div>
+                <div class="col-span-2"><span class="text-gray-400 block mb-0.5">Premium</span> <span class="font-medium">{{ onboardingDetails()?.insurance?.premium | currency:'INR' }}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+    </div>
+  </div>
+</mat-dialog-content>
+
+<div class="px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex justify-end rounded-b-xl">
+  <button mat-stroked-button (click)="onClose()" class="bg-white px-6">Close</button>
+</div>
+
+

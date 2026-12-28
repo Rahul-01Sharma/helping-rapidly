@@ -1,0 +1,43 @@
+<mat-card class="chart-card">
+  <mat-card-header class="flex items-center justify-between pb-2">
+    <div>
+      <mat-card-title class="text-base font-semibold text-gray-900 dark:text-white">{{ title() }}</mat-card-title>
+      @if (subtitle()) {
+        <mat-card-subtitle class="text-sm text-gray-500 dark:text-gray-400">{{ subtitle() }}</mat-card-subtitle>
+      }
+    </div>
+    <div class="header-actions">
+      @if (showPan()) {
+        <button mat-icon-button class="pan-btn" [class.active]="panActive()" title="Panning" (click)="panToggle.emit()">
+          <mat-icon>open_with</mat-icon>
+        </button>
+      }
+      <button mat-icon-button [matMenuTriggerFor]="chartMenu">
+        <mat-icon>more_vert</mat-icon>
+      </button>
+    </div>
+    <mat-menu #chartMenu="matMenu">
+      <button mat-menu-item (click)="download.emit()">
+        <mat-icon>download</mat-icon>
+        <span>Download PNG</span>
+      </button>
+      <button mat-menu-item (click)="view.emit()">
+        <mat-icon>fullscreen</mat-icon>
+        <span>View Graph</span>
+      </button>
+      <button mat-menu-item (click)="refresh.emit()">
+        <mat-icon>refresh</mat-icon>
+        <span>Refresh</span>
+      </button>
+    </mat-menu>
+  </mat-card-header>
+  <mat-card-content class="pt-2">
+    @if (loading()) {
+      <div class="flex items-center justify-center h-64">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
+      </div>
+    } @else {
+      <ng-content />
+    }
+  </mat-card-content>
+</mat-card>

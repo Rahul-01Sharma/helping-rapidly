@@ -1,0 +1,101 @@
+:host {
+  display: block;
+  background: #ffffff;
+}
+
+.dialog-container {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid #f1f5f9;
+
+  .dialog-title-text {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.5;
+  }
+
+  button[mat-icon-button] {
+    color: #64748b;
+    margin-right: -8px;
+    
+    &:hover {
+      background: #f1f5f9;
+      color: #334155;
+    }
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+mat-dialog-content {
+  margin: 0 !important;
+  padding: 0 !important;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 20px;
+  padding: 24px;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 20px;
+  }
+}
+
+.full-width {
+  grid-column: span 2;
+
+  @media (max-width: 600px) {
+    grid-column: span 1;
+  }
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.checkbox-container {
+  padding: 0 24px 24px;
+
+  @media (max-width: 600px) {
+    padding: 0 20px 20px;
+  }
+}
+
+mat-dialog-actions {
+  margin: 0 !important;
+  padding: 16px 24px;
+  border-top: 1px solid #f1f5f9;
+  background: #f8fafc;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+
+  @media (max-width: 600px) {
+    padding: 12px 20px;
+  }
+
+  button {
+    min-width: 90px;
+    font-weight: 500;
+  }
+}

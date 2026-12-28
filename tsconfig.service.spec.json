@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/modules/service/pages/service/service.spec.ts",
+    "src/app/modules/service/dialogs/service-preview-dialog/service-preview-dialog.spec.ts",
+    "src/app/modules/service/dialogs/service-dialog/service-dialog.spec.ts",
+    "src/app/services/service.service.spec.ts"
+  ]
+}

@@ -1,0 +1,62 @@
+<app-base-dialog
+  [title]="data.mode === 'add' ? 'Add Inspection' : data.mode === 'edit' ? 'Edit Inspection' : 'View Inspection'"
+  [useDefaultFooter]="data.mode !== 'view'"
+  [submitText]="data.mode === 'add' ? 'Create' : 'Save'"
+  [disabled]="form.invalid"
+  (submit)="onSubmit()">
+  
+  <div *ngIf="data.mode === 'view'" dialog-footer>
+    <button mat-button type="button" mat-dialog-close>Close</button>
+  </div>
+
+  <form [formGroup]="form" class="flex flex-col gap-4 mt-2">
+    <mat-form-field appearance="outline">
+      <mat-label>Booking</mat-label>
+      <mat-select formControlName="bookingId" placeholder="Select Booking">
+        <app-multiselect-tools label="Booking" />
+        <mat-option *ngFor="let booking of bookings" [value]="booking.id">
+          {{ booking.id.substring(0, 8) }} - {{ booking.customerName || 'Customer' }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="form.get('bookingId')?.hasError('required')">Booking is required</mat-error>
+    </mat-form-field>
+
+    <div class="grid grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Worker</mat-label>
+        <mat-select formControlName="workerId" placeholder="Select Worker">
+          <app-multiselect-tools label="Worker" />
+          <mat-option *ngFor="let worker of workers" [value]="worker.id">
+            {{ worker.firstName }} {{ worker.lastName }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('workerId')?.hasError('required')">Worker is required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Inspector</mat-label>
+        <mat-select formControlName="inspectorId" placeholder="Select Inspector">
+          <app-multiselect-tools label="Inspector" />
+          <mat-option *ngFor="let user of inspectors" [value]="user.id">
+            {{ user.firstName }} {{ user.lastName }} ({{ user.email }})
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('inspectorId')?.hasError('required')">Inspector is required</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Score (0-100)</mat-label>
+      <input matInput type="number" formControlName="score" placeholder="100">
+      <mat-error *ngIf="form.get('score')?.hasError('required')">Score is required</mat-error>
+      <mat-error *ngIf="form.get('score')?.hasError('min') || form.get('score')?.hasError('max')">Score must be between 0 and 100</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Notes / Issues</mat-label>
+      <textarea matInput formControlName="notes" rows="3" placeholder="Any issues found?"></textarea>
+    </mat-form-field>
+
+    <mat-checkbox formControlName="isGpsFraudDetected" color="primary">GPS Fraud Detected</mat-checkbox>
+  </form>
+</app-base-dialog>

@@ -1,0 +1,43 @@
+<h2 mat-dialog-title>Review Details</h2>
+<mat-dialog-content>
+  <div class="review-info">
+    <div class="info-row">
+      <strong>ID:</strong> <span>{{ data.review.id }}</span>
+    </div>
+    
+    <div class="info-row" *ngIf="data.type === 'booking'">
+      <strong>Booking ID:</strong> <span>{{ data.review.bookingId }}</span>
+    </div>
+    <div class="info-row" *ngIf="data.type === 'service'">
+      <strong>Service:</strong> <span>{{ data.review.serviceName || data.review.serviceId }}</span>
+    </div>
+
+    <div class="info-row">
+      <strong>Customer:</strong> <span>{{ data.review.customerName || data.review.customerId }}</span>
+    </div>
+    
+    <div class="info-row" *ngIf="data.type === 'booking'">
+      <strong>Worker:</strong> <span>{{ data.review.workerName || data.review.workerId || 'N/A' }}</span>
+    </div>
+
+    <div class="info-row">
+      <strong>Rating:</strong> <span>{{ getStars(data.review.rating) }} ({{ data.review.rating }})</span>
+    </div>
+
+    <div class="info-row">
+      <strong>Date:</strong> <span>{{ data.review.createdAt | date:'medium' }}</span>
+    </div>
+
+    <div class="info-row" *ngIf="data.type === 'booking'">
+      <strong>Status:</strong> <span>{{ data.review.isPublic ? 'Public' : 'Hidden' }}</span>
+    </div>
+
+    <div class="review-text">
+      <strong>Full Review:</strong>
+      <p>{{ data.review.reviewText || 'No review text provided.' }}</p>
+    </div>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Close</button>
+</mat-dialog-actions>

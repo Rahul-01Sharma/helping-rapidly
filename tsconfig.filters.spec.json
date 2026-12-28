@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/shared/components/filter-panel/filter-panel.spec.ts",
+    "src/app/interceptors/status-filter.interceptor.spec.ts",
+    "src/app/modules/command-center/pages/command-center/command-center.spec.ts",
+    "src/app/modules/service/pages/service/service.spec.ts",
+    "src/app/modules/supplier-requests/pages/supplier-requests-list.spec.ts",
+    "src/app/modules/supplier-requests/services/supplier-requests.spec.ts"
+  ]
+}

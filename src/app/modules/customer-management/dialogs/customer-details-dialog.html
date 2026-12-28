@@ -1,0 +1,70 @@
+<div class="dialog-container">
+  <app-detail-header title="Customer details" section="customer management" />
+
+  <mat-dialog-content class="dialog-content">
+    <!-- Customer Profile Info -->
+    <app-record-overview [heading]="(data.customer.firstName || '') + ' ' + (data.customer.lastName || '')" section="Customer profile" icon="person" [values]="previewValues" [fields]="previewFields" />
+
+    <mat-divider></mat-divider>
+
+    <!-- Bookings List Section -->
+    <div class="bookings-section">
+      <h3>Bookings Placed</h3>
+
+      @if (isLoading()) {
+        <div class="spinner-container">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Retrieving bookings history...</p>
+        </div>
+      } @else {
+        @if (bookings().length === 0) {
+          <div class="empty-state">
+            <mat-icon>event_busy</mat-icon>
+            <p>No bookings found for this customer.</p>
+          </div>
+        } @else {
+          <div class="table-responsive">
+            <table class="details-table">
+              <thead>
+                <tr>
+                  <th>Booking No</th>
+                  <th>Service Variant</th>
+                  <th>Scheduled Date</th>
+                  <th>Total Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (booking of bookings(); track booking.id) {
+                  <tr>
+                    <td class="code">{{ booking.bookingNumber }}</td>
+                    <td class="font-medium">
+                      {{ booking.bookingItems?.[0]?.serviceVariant?.name || 'Home Service' }}
+                    </td>
+                    <td>
+                      {{ booking.scheduledAt | date:'mediumDate' }} at {{ booking.scheduledAt | date:'shortTime' }}
+                    </td>
+                    <td class="font-semibold text-gray-800">
+                      {{ booking.totalAmount | currency:'INR':'symbol':'1.0-0' }}
+                    </td>
+                    <td>
+                      <span class="status-badge" [className]="'status-badge ' + getStatusBadgeClass(booking.status)">
+                        {{ getStatusName(booking.status) }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="dialog-actions">
+<span class="record-preview-note">Read-only preview</span>
+    <button mat-flat-button color="primary" (click)="onClose()">Close</button>
+  </mat-dialog-actions>
+</div>
+

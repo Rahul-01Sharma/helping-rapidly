@@ -1,0 +1,20 @@
+<div class="page-container">
+  <app-page-header title="Lead CRM" [showAddButton]="true" addButtonText="Add New" />
+
+  <div class="stats-grid">
+    @for (stat of statCards; track stat.title) {
+      <app-stat-card [title]="stat.title" [value]="stat.value" [icon]="stat.icon" [change]="stat.change" [color]="stat.color" />
+    }
+  </div>
+
+  <div class="page-toolbar">
+    <app-search-bar (searchChange)="onSearch($event)" placeholder="Search leads..." />
+  </div>
+  <mat-card class="table-card">
+    <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)" [columns]="columns" [data]="data()" [totalItems]="totalCount()" [pageSize]="pageSize()"
+      [pageIndex]="pageNumber() - 1" [isLoading]="isLoading()" (pageChange)="onPageChange($event)" (viewItem)="onView($event)" (editItem)="onEdit($event)" (deleteItem)="onDelete($event)" />
+  </mat-card>
+</div>

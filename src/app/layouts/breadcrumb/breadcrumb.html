@@ -1,0 +1,15 @@
+@if (items.length > 1 && !hasOwnBackNav) {
+  <nav class="breadcrumb">
+    <a routerLink="/" class="breadcrumb-item">
+      <mat-icon class="home-icon">home</mat-icon>
+    </a>
+    @for (item of items; track item.route; let last = $last) {
+      <mat-icon class="separator">chevron_right</mat-icon>
+      @if (last) {
+        <span class="breadcrumb-item current">{{ item.label }}</span>
+      } @else {
+        <a [routerLink]="item.route" class="breadcrumb-item">{{ item.label }}</a>
+      }
+    }
+  </nav>
+}

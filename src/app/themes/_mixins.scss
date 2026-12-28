@@ -1,0 +1,76 @@
+@use 'variables' as *;
+
+// Card mixin
+@mixin card($dark: false) {
+  background-color: if($dark, $rh-dark-card, $rh-card);
+  border-radius: $rh-radius-lg;
+  box-shadow: $rh-shadow-sm;
+  border: 1px solid if($dark, $rh-dark-border, $rh-border);
+}
+
+// Flex center
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Flex between
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// Text ellipsis
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Scrollbar
+@mixin custom-scrollbar($thumb: #94A3B8, $track: transparent) {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  &::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
+  }
+}
+
+// Status badge
+@mixin status-badge($bg, $color) {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: $rh-radius-full;
+  font-size: 12px;
+  font-weight: 500;
+  background-color: $bg;
+  color: $color;
+}
+
+// Responsive
+@mixin respond-to($breakpoint) {
+  @if $breakpoint == sm {
+    @media (min-width: $rh-breakpoint-sm) { @content; }
+  } @else if $breakpoint == md {
+    @media (min-width: $rh-breakpoint-md) { @content; }
+  } @else if $breakpoint == lg {
+    @media (min-width: $rh-breakpoint-lg) { @content; }
+  } @else if $breakpoint == xl {
+    @media (min-width: $rh-breakpoint-xl) { @content; }
+  } @else if $breakpoint == 2xl {
+    @media (min-width: $rh-breakpoint-2xl) { @content; }
+  }
+}
+
+// Theme transition
+@mixin theme-transition {
+  transition: background-color $rh-transition-normal, color $rh-transition-normal, border-color $rh-transition-normal;
+}
+
+
+

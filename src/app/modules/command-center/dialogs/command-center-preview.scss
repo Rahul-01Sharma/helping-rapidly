@@ -1,0 +1,99 @@
+:host { display: block; }
+.operation-summary { display: flex; align-items: center; gap: 16px; padding: 2px 0 26px; border-bottom: 1px solid var(--preview-line); }
+.region-icon { display: grid; place-items: center; flex: 0 0 64px; height: 64px; border-radius: 16px; color: #4f46e5; background: #eef2ff; }
+.region-icon mat-icon { width: 28px; height: 28px; font-size: 28px; }
+.region-copy { min-width: 0; }
+.summary-label { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--preview-muted); }
+.region-copy h3 { margin: 4px 0; font-size: 25px; font-weight: 650; letter-spacing: -.03em; line-height: 1.25; overflow-wrap: anywhere; }
+.region-copy p { margin: 0; color: var(--preview-muted); font-size: 13px; }
+.operation-status { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 24px; font-size: 12px; font-weight: 600; color: var(--preview-muted); background: var(--preview-soft); white-space: nowrap; }
+.operation-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.operation-status.normal { color: #047857; background: #ecfdf5; }
+.operation-status.warning { color: #a16207; background: #fffbeb; }
+.operation-status.critical { color: #be123c; background: #fff1f2; }
+.performance-section { margin-top: 24px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.section-heading h4, .alert-summary h4 { margin: 0; font-size: 14px; font-weight: 650; }
+.section-heading > span { font-size: 12px; color: var(--preview-muted); }
+.performance-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; }
+.performance-card { padding: 18px 20px; border: 1px solid var(--preview-line); border-radius: 12px; background: var(--preview-surface); min-width: 0; }
+.performance-card dt { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 500; color: var(--preview-muted); }
+.metric-icon { display: grid; place-items: center; }
+.metric-icon mat-icon { width: 18px; height: 18px; font-size: 18px; }
+.performance-card dd { margin: 12px 0 4px; font-size: 30px; line-height: 1.15; letter-spacing: -.04em; font-weight: 650; color: var(--preview-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric-caption { color: var(--preview-muted); font-size: 11px; }
+.revenue-card { background: #f5f7ff; border-color: #e0e7ff; }
+.revenue-card dd, .revenue-card .metric-icon { color: #4338ca; }
+.alert-summary { display: flex; align-items: center; gap: 12px; padding: 16px; margin-top: 20px; border: 1px solid var(--preview-line); border-radius: 12px; background: var(--preview-soft); }
+.alert-icon { display: grid; place-items: center; color: var(--preview-muted); }
+.alert-summary p { margin: 3px 0 0; font-size: 12px; line-height: 1.5; color: var(--preview-muted); }
+.alert-label { margin-left: auto; color: var(--preview-muted); font-size: 11px; white-space: nowrap; }
+.has-alerts { background: #fffbf2; border-color: #f3e7c7; }
+.has-alerts .alert-icon { color: #b7791f; }
+:host-context(.dark) {
+  .region-icon, .revenue-card { background: #282840; border-color: #414168; }
+  .region-icon, .revenue-card dd, .revenue-card .metric-icon { color: #a5b4fc; }
+  .has-alerts { background: #30291d; border-color: #51422b; }
+  .operation-status.normal { background: #17372f; color: #6ee7b7; }
+  .operation-status.warning { background: #3b301b; color: #fcd34d; }
+  .operation-status.critical { background: #401f2a; color: #fda4af; }
+}
+@media (max-width: 540px) {
+  .operation-summary { gap: 12px; flex-wrap: wrap; }
+  .region-icon { flex-basis: 48px; height: 48px; border-radius: 12px; }
+  .region-copy h3 { font-size: 21px; }
+  .operation-status { margin-left: 60px; }
+  .performance-grid { gap: 10px; }
+  .performance-card { padding: 14px 12px; }
+  .performance-card dd { font-size: 25px; }
+  .section-heading > span, .alert-label { display: none; }
+  .dialog-form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) { .performance-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Fit the complete preview in a single desktop dialog without a nested scroller. */
+:host(.detail-view) mat-dialog-content {
+  max-height: none;
+  overflow: visible;
+}
+:host(.detail-view) {
+  .operation-summary { padding-bottom: 18px; }
+  .performance-section { margin-top: 18px; }
+  .performance-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .performance-card { padding: 16px 14px; }
+  .performance-card dd { font-size: 28px; }
+  .alert-summary { margin-top: 16px; padding: 12px 16px; }
+}
+@media (max-width: 700px) {
+  :host(.detail-view) {
+    .performance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .performance-card { padding: 12px; }
+    .performance-card dd { margin-top: 8px; font-size: 25px; }
+    .operation-summary { padding-bottom: 12px; }
+    .performance-section { margin-top: 12px; }
+  }
+}
+/* Compact operation preview; retain every value and caption. */
+:host(.detail-view) {
+  .operation-summary { gap: 12px; padding-bottom: 12px; }
+  .region-icon { flex-basis: 42px; height: 42px; border-radius: 10px; }
+  .region-icon mat-icon { width: 22px; height: 22px; font-size: 22px; }
+  .region-copy h3 { font-size: 19px; margin: 2px 0; }
+  .region-copy p { font-size: 12px; }
+  .summary-label { font-size: 9px; }
+  .operation-status { font-size: 11px; padding: 4px 9px; }
+  .performance-section { margin-top: 12px; }
+  .section-heading { margin-bottom: 9px; }
+  .section-heading h4, .alert-summary h4 { font-size: 12px; }
+  .section-heading > span { font-size: 11px; }
+  .performance-grid { gap: 9px; }
+  .performance-card { padding: 12px; border-radius: 9px; }
+  .performance-card dt { font-size: 11px; gap: 6px; }
+  .metric-icon mat-icon { width: 16px; height: 16px; font-size: 16px; }
+  .performance-card dd { font-size: 23px; margin: 8px 0 2px; }
+  .metric-caption { font-size: 10px; line-height: 1.4; display: block; }
+  .alert-summary { margin-top: 12px; padding: 10px 12px; gap: 10px; }
+  .alert-summary p { font-size: 11px; margin-top: 2px; }
+}
+@media (max-width: 540px) {
+  :host(.detail-view) .operation-status { margin-left: auto; }
+}

@@ -1,0 +1,106 @@
+<div class="filter-modal-container">
+  <div class="filter-header">
+    <span class="header-icon"><mat-icon>tune</mat-icon></span>
+    <div class="header-text">
+      <h2>Filters</h2>
+      <p>Narrow down the list</p>
+    </div>
+    <button mat-icon-button type="button" class="close-btn" aria-label="Close filters" (click)="dialogRef.close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="filter-content">
+    @if (!config() || config().length === 0) {
+      <div class="empty-note">
+        No filters configured.
+      </div>
+    }
+    
+    <div class="filter-grid">
+      @if (additionalFilters().length > 0) {
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Available</mat-label>
+          <mat-select
+            multiple
+            [value]="additionalSelection()"
+            (selectionChange)="onAdditionalChange($event.value)"
+          >
+            <app-multiselect-tools label="Available" />
+            @for (option of additionalOptions(); track option.id) {
+              <mat-option [value]="option.id">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      
+      @for (filter of panelConfig(); track filter.key) {
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>{{ filter.label }}</mat-label>
+          @switch (filter.type) {
+            @case ('select') {
+              <mat-select
+                [multiple]="isMultiple(filter)"
+                [value]="selectValue(filter)"
+                (selectionChange)="onFilterChange(filter.key, $event.value)"
+              >
+                <app-multiselect-tools [label]="filter.label" />
+                @for (option of selectOptions(filter); track option.value) {
+                  <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                }
+              </mat-select>
+            }
+            @case ('date') {
+              <input
+                matInput
+                [matDatepicker]="picker"
+                [value]="pendingFilters[filter.key]"
+                (click)="picker.open()"
+                (dateChange)="onDateChange(filter.key, $event.value)"
+                readonly
+              />
+              <mat-datepicker #picker />
+            }
+            @case ('date-range') {
+              <mat-date-range-input [rangePicker]="rangePicker" (click)="rangePicker.open()">
+                <input matStartDate placeholder="Start date" />
+                <input
+                  matEndDate
+                  placeholder="End date"
+                  (dateChange)="onDateChange(filter.key, $event.value)"
+                />
+              </mat-date-range-input>
+              <mat-date-range-picker #rangePicker />
+            }
+                        @case ('text') {
+              <input
+                matInput
+                [value]="pendingFilters[filter.key] ?? ''"
+                (input)="onFilterChange(filter.key, $any($event.target).value)"
+              />
+            }
+            @case ('number') {
+              <input
+                matInput
+                type="number"
+                [value]="pendingFilters[filter.key] ?? ''"
+                (input)="onFilterChange(filter.key, $any($event.target).value)"
+              />
+            }
+          }
+        </mat-form-field>
+      }
+    </div>
+  </div>
+
+  <div class="filter-footer">
+    <button mat-button type="button" class="clear-btn" (click)="onClear()">
+      <mat-icon>restart_alt</mat-icon>
+      Clear
+    </button>
+    <button mat-flat-button type="button" class="apply-btn" (click)="onApply()">
+      <mat-icon>check</mat-icon>
+      Apply Filters
+    </button>
+  </div>
+</div>

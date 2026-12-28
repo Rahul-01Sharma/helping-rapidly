@@ -1,0 +1,55 @@
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 24px;
+  margin: 0;
+  background-color: var(--mat-sys-primary-container, #e8f0fe);
+  color: var(--mat-sys-on-primary-container, #185a9d);
+  font-weight: 600;
+
+  mat-icon {
+    font-size: 24px;
+    height: 24px;
+    width: 24px;
+  }
+}
+
+.dialog-content {
+  padding: 16px 24px !important;
+  max-height: 70vh;
+
+  .pt-4 {
+    padding-top: 16px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+
+    @media (max-width: 600px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .form-field {
+      width: 100%;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      padding: 8px 0;
+    }
+  }
+}
+
+.dialog-actions {
+  padding: 16px 24px !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  gap: 8px;
+}

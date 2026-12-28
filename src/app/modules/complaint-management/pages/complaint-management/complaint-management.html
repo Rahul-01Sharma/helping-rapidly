@@ -1,0 +1,38 @@
+<div class="page-container">
+  <app-page-header title="Complaint Management" [showAddButton]="true" addButtonText="Add New"
+    [showExportButtons]="true" [isExportingExcel]="isExportingExcel()"
+    [isExportingPdf]="isExportingPdf()" (exportExcelClick)="onExportExcel()"
+    (exportPdfClick)="onExportPdf()" />
+
+  <div class="stats-grid">
+    @for (stat of statCards; track stat.title) {
+      <div class="clickable-card">
+        <app-stat-card [title]="stat.title" [value]="stat.value" [icon]="stat.icon" [change]="stat.change" [color]="stat.color" />
+      </div>
+    }
+  </div>
+
+  <div class="page-toolbar" style="margin-top: 0;">
+    <app-filter-panel [hasExternalFilters]="hasExternalFilters()" [config]="filterConfig" [activeFilters]="activeFilters()"
+    (apply)="onFilterApply($event)" (reset)="onFilterReset()" />
+      <app-search-bar [filterConfig]="filterConfig" [activeFilters]="activeFilters()" (filtersChange)="onFilterApply($event)" (searchChange)="onSearch($event)" placeholder="Search complaints..." />
+  </div>
+
+  <mat-card class="table-card">
+    <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)"
+      [columns]="columns"
+      [data]="data()"
+      [totalItems]="totalCount()"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageNumber() - 1"
+      [isLoading]="isLoading()"
+      [actions]="['view', 'edit']"
+      (pageChange)="onPageChange($event)"
+      (viewItem)="onView($event)"
+      (editItem)="onEdit($event)"
+      (deleteItem)="onDelete($event)" />
+  </mat-card>
+</div>

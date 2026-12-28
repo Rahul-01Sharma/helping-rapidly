@@ -1,0 +1,34 @@
+<div class="page-container">
+  <app-page-header title="AI Analytics" [showAddButton]="true" addButtonText="Add New" (addButtonClick)="onAdd()" />
+
+  <div class="stats-grid">
+    @for (stat of statCards; track stat.title) {
+      <div class="clickable-card">
+        <app-stat-card [title]="stat.title" [value]="stat.value" [icon]="stat.icon" [change]="stat.change" [color]="stat.color" />
+      </div>
+    }
+  </div>
+
+  <div class="page-toolbar" style="margin-top: 0;">
+    <app-filter-panel [config]="filterConfig" [activeFilters]="sharedFilters()"
+      (apply)="onSharedFilters($event)" (reset)="onSharedFilters({})" />
+    <app-search-bar (searchChange)="onSearch($event)" placeholder="Search insights..." />
+  </div>
+
+  <mat-card class="table-card">
+    <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)"
+      [columns]="columns"
+      [data]="data()"
+      [totalItems]="totalCount()"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageNumber() - 1"
+      [isLoading]="isLoading()"
+      [actions]="['view', 'edit']"
+      (pageChange)="onPageChange($event)"
+      (viewItem)="onView($event)"
+      (editItem)="onEdit($event)" />
+  </mat-card>
+</div>

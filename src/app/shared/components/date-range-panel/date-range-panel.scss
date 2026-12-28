@@ -1,0 +1,133 @@
+$accent: #e60000;
+$line: rgba(100, 116, 139, 0.22);
+
+:host { display: block; }
+
+.drp {
+  display: flex;
+  width: min(640px, calc(100vw - 32px));
+  color: inherit;
+}
+
+/* ---------- Presets ---------- */
+.drp-presets {
+  flex: 0 0 140px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border-right: 1px solid $line;
+}
+
+.drp-preset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+
+  mat-icon { width: 16px; height: 16px; font-size: 16px; }
+  &:hover { background: rgba(100, 116, 139, 0.1); }
+  &.active { background: rgba(230, 0, 0, 0.1); color: $accent; font-weight: 700; }
+}
+
+/* ---------- Calendars ---------- */
+.drp-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 10px 8px;
+}
+
+.drp-calendars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.drp-col { min-width: 0; }
+
+.drp-chip {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid $line;
+  border-radius: 8px;
+
+  span { font-size: 0.6875rem; color: #64748b; }
+  strong { font-size: 0.8125rem; }
+}
+
+/* mat-calendar sizes its cells from its width, so a narrow calendar is also a short one */
+.drp ::ng-deep {
+  .mat-calendar {
+    width: 100%;
+    height: auto;
+    font-size: 12px;
+  }
+  .mat-calendar-header { padding: 4px 0 0; }
+  .mat-calendar-controls { margin: 2px 0; }
+  .mat-calendar-period-button { font-size: 0.8125rem; font-weight: 700; }
+  .mat-calendar-content { padding: 0 0 4px; }
+  .mat-calendar-table-header th { padding: 4px 0; font-size: 11px; }
+  .mat-calendar-body-label { font-size: 11px; }
+  .mat-calendar-body-cell-content { font-size: 12px; }
+
+  /* brand colours (token names for Material 18+, class overrides for older versions) */
+  .mat-calendar {
+    --mat-datepicker-calendar-date-selected-state-background-color: #{$accent};
+    --mat-datepicker-calendar-date-selected-state-text-color: #fff;
+    --mat-datepicker-calendar-date-in-range-state-background-color: rgba(230, 0, 0, 0.1);
+    --mat-datepicker-calendar-date-today-outline-color: #{$accent};
+  }
+  .mat-calendar-body-selected { background-color: $accent; color: #fff; }
+  .mat-calendar-body-in-range::before { background: rgba(230, 0, 0, 0.1); }
+  .mat-calendar-body-today:not(.mat-calendar-body-selected):not(.mat-calendar-body-comparison-identical) {
+    border-color: $accent;
+  }
+}
+
+/* ---------- Footer ---------- */
+.drp-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid $line;
+
+  .drp-hint {
+    margin-right: auto;
+    font-size: 0.75rem;
+    color: #64748b;
+    &.error { color: $accent; font-weight: 600; }
+  }
+
+  button { height: 34px; }
+}
+
+@media (max-width: 640px) {
+  .drp { flex-direction: column; width: min(300px, calc(100vw - 32px)); }
+
+  .drp-presets {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 4px;
+    border-right: 0;
+    border-bottom: 1px solid $line;
+  }
+  .drp-preset { width: auto; }
+  .drp-calendars { grid-template-columns: minmax(0, 1fr); }
+}

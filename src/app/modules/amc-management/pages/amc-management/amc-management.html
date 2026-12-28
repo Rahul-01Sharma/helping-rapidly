@@ -1,0 +1,75 @@
+<div class="page-container flex flex-col gap-6 p-6">
+  <app-page-header title="AMC & Membership Management" [showAddButton]="true" addButtonText="Create New" (addButtonClick)="onAdd()">
+    
+    
+    <div actions class="module-actions">
+      <button mat-stroked-button color="primary" (click)="onExportExcel()" [disabled]="isExportingExcel()">
+        <mat-icon>{{ isExportingExcel() ? 'autorenew' : 'grid_on' }}</mat-icon>
+        Export Excel
+      </button>
+      <button mat-stroked-button color="primary" (click)="onExportPdf()" [disabled]="isExportingPdf()">
+        <mat-icon>{{ isExportingPdf() ? 'autorenew' : 'picture_as_pdf' }}</mat-icon>
+        Export PDF
+      </button>
+    </div>
+  </app-page-header>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('active-amc')">
+      <app-stat-card title="Active AMC" [value]="dashboardStats().activeAmc" color="amc" icon="workspace_premium" />
+    </div>
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('expired-amc')">
+      <app-stat-card title="Expired AMC" [value]="dashboardStats().expiredAmc" color="complaints" icon="gavel" />
+    </div>
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('due-amc')">
+      <app-stat-card title="Renewal Due" [value]="dashboardStats().renewalDue" color="inventory" icon="notification_important" />
+    </div>
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('active-mem')">
+      <app-stat-card title="Active Membership" [value]="dashboardStats().activeMembership" color="workers" icon="card_membership" />
+    </div>
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('expired-mem')">
+      <app-stat-card title="Expired Membership" [value]="dashboardStats().expiredMembership" color="complaints" icon="no_accounts" />
+    </div>
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('rev-mem')">
+      <app-stat-card title="Membership Revenue" [value]="dashboardStats().membershipRevenue" prefix="₹" color="revenue" icon="monetization_on" />
+    </div>
+  </div>
+
+  <div class="page-toolbar">
+    <app-filter-panel
+      [config]="filterConfig"
+      [activeFilters]="activeFilters()"
+      (apply)="onFilterApply($event)"
+      (reset)="onFilterReset()" />
+    <app-search-bar
+      placeholder="Search AMC and membership..."
+      [value]="initialSearch"
+      (searchChange)="onSearch($event)" />
+  </div>
+
+  <mat-card class="table-card overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm rounded-xl">
+    <app-data-table 
+      [columns]="columns" 
+      [data]="data()" 
+      [totalItems]="totalCount()" 
+      [pageSize]="pageSize()" [sortActive]="sortColumn()" [sortDirection]="sortDirection()" (sortChange)="onSortChange($event)"
+      [pageIndex]="pageNumber() - 1" 
+      [isLoading]="isLoading()" 
+      (pageChange)="onPageChange($event)" 
+      (viewItem)="onView($event)" 
+      (editItem)="onEdit($event)" 
+      (deleteItem)="onDelete($event)" />
+  </mat-card>
+</div>

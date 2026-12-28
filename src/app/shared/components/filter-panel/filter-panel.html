@@ -1,0 +1,34 @@
+@if (hasFilters()) {
+  <div class="filter-bar">
+    <!-- optional page-specific control (used by Reports: date range) -->
+    <ng-content select="[filter-extra]" />
+
+    <button
+      mat-stroked-button
+      type="button"
+      class="filter-btn"
+      [class.has-active]="activeCount() > 0"
+      (click)="openFilters($event)"
+    >
+      <mat-icon>tune</mat-icon>
+      Filters@if (activeCount() > 0) { ({{ activeCount() }}) }
+    </button>
+
+    @if (activeCount() > 0) {
+      <div class="applied-filters" role="list" aria-label="Applied filters">
+        @for (entry of visibleEntries(); track entry.key) {
+          <span class="applied-chip" role="listitem" [attr.title]="entry.label + ': ' + entry.displayValue">
+            <span class="chip-text"><strong>{{ entry.label }}:</strong> {{ entry.displayValue }}</span>
+            <button type="button" class="chip-remove" [attr.aria-label]="'Remove ' + entry.label + ' filter'"
+              (click)="onRemoveFilter(entry.key)">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          </span>
+        }
+        <button mat-button type="button" class="clear-all-btn" (click)="onClearFilters()">
+          Clear
+        </button>
+      </div>
+    }
+  </div>
+}

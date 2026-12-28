@@ -1,0 +1,78 @@
+<div class="page-container">
+  @if (cardClickLoading()) {
+    <div class="page-loader-overlay">
+      <div class="spinner"></div>
+    </div>
+  }
+
+  <app-page-header
+    title="Product Catalog"
+    [showAddButton]="true"
+    addButtonText="Add Product"
+    (addButtonClick)="onAddNew()"
+    [showExportButtons]="true"
+    [isExportingExcel]="isExportingExcel()"
+    [isExportingPdf]="isExportingPdf()"
+    (exportExcelClick)="onExportExcel()"
+    (exportPdfClick)="onExportPdf()"
+  >
+  </app-page-header>
+
+  <div class="stats-grid">
+    @for (stat of statCards; track stat.title) {
+      <div
+        class="clickable-card"
+        role="button"
+        tabindex="0"
+        [class.selected-card]="isCardActive(stat.title)"
+        (click)="onCardClick(stat.title)"
+        (keydown.enter)="onCardClick(stat.title)"
+        [class.value-success]="
+          (stat.title === 'Total Products' && stat.value > 0) ||
+          (stat.title === 'Active' && stat.value > 0) ||
+          (stat.title === 'Inactive' && stat.value === 0)
+        "
+        [class.value-danger]="
+          (stat.title === 'Total Products' && stat.value === 0) ||
+          (stat.title === 'Active' && stat.value === 0) ||
+          (stat.title === 'Inactive' && stat.value > 0)
+        "
+      >
+        <app-stat-card
+          [title]="stat.title"
+          [value]="stat.value"
+          [icon]="stat.icon"
+          [change]="stat.change"
+          [color]="stat.color"
+        />
+      </div>
+    }
+  </div>
+
+  <div class="page-toolbar">
+    <app-filter-panel [hasExternalFilters]="hasExternalFilters()" [config]="filterConfig" [activeFilters]="activeFilters()"
+      (apply)="onFilterApply($event)" (reset)="onFilterReset()" />
+    <app-search-bar [filterConfig]="filterConfig" [activeFilters]="activeFilters()" (filtersChange)="onFilterApply($event)" [value]="searchQuery()" (searchChange)="onSearch($event)"
+      placeholder="Search by product name, part number or QR code..." />
+  </div>
+
+  <mat-card class="table-card">
+    <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)"
+      [data]="data()"
+      [columns]="columns"
+      [totalItems]="totalCount()"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageNumber() - 1"
+      [isLoading]="isLoading()"
+      [actions]="['view', 'edit', 'delete']"
+      (pageChange)="onPageChange($event)"
+      (viewItem)="onView($event)"
+      (editItem)="onEdit($event)"
+      (deleteItem)="onDelete($event)"
+    >
+    </app-data-table>
+  </mat-card>
+</div>

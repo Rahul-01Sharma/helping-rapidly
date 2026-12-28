@@ -1,0 +1,129 @@
+.onboarding-container {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  background-color: #f8fafc;
+}
+
+.stepper-sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 320px;
+  background-color: #0f172a;
+  color: #94a3b8;
+  padding: 1.5rem;
+  border-right: 1px solid #1e293b;
+  flex-shrink: 0;
+}
+
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  cursor: default;
+  transition: all 0.3s ease;
+  font-size: 0.75rem;
+
+  .step-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #334155;
+    background-color: transparent;
+    color: #64748b;
+    font-weight: 700;
+    font-size: 0.7rem;
+    transition: all 0.3s ease;
+  }
+
+  span {
+    font-weight: 500;
+    color: #64748b;
+    transition: all 0.3s ease;
+  }
+
+  &.active {
+    background-color: #1e293b;
+    .step-num {
+      border-color: #3b82f6;
+      background-color: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+    }
+    span {
+      color: #ffffff;
+    }
+  }
+
+  &.completed {
+    .step-num {
+      border-color: #10b981;
+      background-color: #10b981;
+      color: #ffffff;
+    }
+    span {
+      color: #94a3b8;
+    }
+  }
+}
+
+.wizard-panel {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+.wizard-card {
+  width: 100%;
+  max-width: 650px;
+  background-color: #ffffff;
+  border-radius: 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 18px -4px rgba(0, 0, 0, 0.05);
+  padding: 2.5rem;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.step-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.step-header {
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin: 0;
+  }
+  p {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin: 0.25rem 0 0 0;
+  }
+}
+
+.lh-normal {
+  line-height: 1.5;
+}
+
+.dense-input {
+  margin-bottom: -1rem;
+}

@@ -1,0 +1,38 @@
+@use '../../themes/variables' as *;
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 24px;
+  font-size: 13px;
+}
+
+.breadcrumb-item {
+  color: $rh-text-secondary;
+  text-decoration: none;
+  transition: color $rh-transition-fast;
+
+  &:hover {
+    color: $rh-primary;
+  }
+
+  &.current {
+    color: $rh-text-primary;
+    font-weight: 500;
+  }
+}
+
+.home-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.separator {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: $rh-text-secondary;
+  opacity: 0.5;
+}

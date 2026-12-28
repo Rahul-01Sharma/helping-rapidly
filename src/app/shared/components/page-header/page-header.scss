@@ -1,0 +1,44 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.page-heading__copy {
+  min-width: 0;
+  flex: 1 1 auto;
+
+  h1 {
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+}
+
+.page-heading__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+/* Title and actions stay on one row. They only wrap when there is truly no room;
+   on phones (<= 640px) styles.scss turns the buttons icon-only so they always fit. */
+@media (max-width: 900px) {
+  .page-heading {
+    flex-wrap: wrap;
+  }
+
+  .page-heading__actions {
+    margin-left: auto;
+  }
+}
