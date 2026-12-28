@@ -33,3 +33,5 @@ replay_pid*
 !.vscode/settings.json
 build_output.txt
 .angular/src.zip
+
+src.zip
