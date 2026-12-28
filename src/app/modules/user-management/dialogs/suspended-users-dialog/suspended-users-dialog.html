@@ -1,0 +1,107 @@
+<div class="suspended-dialog">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-icon">
+      <mat-icon>block</mat-icon>
+    </div>
+    <div class="header-text">
+      <h2>Suspended Users</h2>
+      <p>
+        @if (isLoading()) {
+          Loading…
+        } @else {
+          {{ totalCount() }} {{ totalCount() === 1 ? 'user is' : 'users are' }} blocked from signing in
+        }
+      </p>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <mat-icon class="search-icon">search</mat-icon>
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search by name, phone or email"
+      [value]="search()"
+      (input)="onSearch($any($event.target).value)"
+    />
+    @if (search()) {
+      <button type="button" class="clear-btn" (click)="clearSearch()" aria-label="Clear search">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </div>
+
+  <!-- List -->
+  <div class="list">
+    @if (isLoading()) {
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="row skeleton">
+          <div class="avatar"></div>
+          <div class="info">
+            <span class="line w-40"></span>
+            <span class="line w-60"></span>
+          </div>
+        </div>
+      }
+    } @else if (users().length === 0) {
+      <div class="empty">
+        <div class="empty-icon"><mat-icon>verified_user</mat-icon></div>
+        <h3>{{ search() ? 'No matching users' : 'No suspended users' }}</h3>
+        <p>{{ search() ? 'Try a different name, phone or email.' : 'Every user account is currently active.' }}</p>
+      </div>
+    } @else {
+      @for (user of users(); track user.id) {
+        <div class="row">
+          <div class="avatar">{{ initials(user) }}</div>
+          <div class="info">
+            <div class="name-line">
+              <span class="name">{{ displayName(user) }}</span>
+              @if (user.roleName) {
+                <span class="role">{{ user.roleName }}</span>
+              }
+            </div>
+            <div class="meta">
+              @if (user.phoneNumber) {
+                <span><mat-icon>call</mat-icon>{{ user.phoneNumber }}</span>
+              }
+              @if (user.email) {
+                <span class="email"><mat-icon>mail</mat-icon>{{ user.email }}</span>
+              }
+            </div>
+          </div>
+          <button
+            mat-flat-button
+            class="activate-btn"
+            [disabled]="isActivating(user.id)"
+            (click)="activate(user)"
+            matTooltip="Allow this user to sign in again"
+          >
+            @if (isActivating(user.id)) {
+              <mat-spinner diameter="16"></mat-spinner>
+            } @else {
+              <mat-icon>check_circle</mat-icon>
+            }
+            Activate
+          </button>
+        </div>
+      }
+
+      @if (hasMore) {
+        <button mat-stroked-button class="load-more" [disabled]="isLoadingMore()" (click)="load(false)">
+          {{ isLoadingMore() ? 'Loading…' : 'Load more (' + (totalCount() - users().length) + ' remaining)' }}
+        </button>
+      }
+    }
+  </div>
+
+  <!-- Footer -->
+  <div class="dialog-footer">
+    <span class="hint"><mat-icon>info</mat-icon> Activated users can sign in with OTP again right away.</span>
+    <button mat-stroked-button (click)="close()">Done</button>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+<div class="dialog-container">
+  @if (isViewMode) { <app-detail-header title="Product catalog details" section="product catalog" /> } @else { <div class="dialog-header">
+    <h2 class="dialog-title-text">
+      <mat-icon style="vertical-align: middle; margin-right: 8px;">{{ isViewMode ? 'visibility' : (isEditMode ? 'edit' : 'inventory_2') }}</mat-icon>
+      {{ isViewMode ? 'View Product' : (isEditMode ? 'Edit Product' : 'Add New Product') }}
+    </h2>
+    <button mat-icon-button (click)="onCancel()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div> }
+
+  <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+    <mat-dialog-content>
+@if (isViewMode) { <app-record-overview [heading]="data.product?.name || 'Product details'" section="Product catalog" icon="inventory_2" [status]="data.product?.isActive ? 'Active' : 'Inactive'" [values]="previewValues" [fields]="previewFields" /> } @else {
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Product Name</mat-label>
+          <input matInput formControlName="name" placeholder="e.g. Copper Pipe" required>
+          <mat-error *ngIf="productForm.get('name')?.hasError('required')">Name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Part Number / SKU</mat-label>
+          <input matInput formControlName="partNumber" placeholder="e.g. CP-1234" required>
+          <mat-error *ngIf="productForm.get('partNumber')?.hasError('required')">Part number is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>QR Code (Optional)</mat-label>
+          <input matInput formControlName="qrCode" placeholder="Scan or enter QR">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Service Category</mat-label>
+          <mat-select formControlName="serviceCategoryId" required>
+            <app-multiselect-tools label="Service Category" />
+            <mat-option *ngFor="let cat of categories" [value]="cat.id">
+              {{ cat.name }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="productForm.get('serviceCategoryId')?.hasError('required')">Category is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Unit Price</mat-label>
+          <input matInput type="number" formControlName="unitPrice" required>
+          <mat-error *ngIf="productForm.get('unitPrice')?.hasError('required')">Price is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Unit of Measure</mat-label>
+          <mat-select formControlName="unitOfMeasure" required>
+            <app-multiselect-tools label="Unit of Measure" />
+            <mat-option *ngFor="let u of units" [value]="u">
+              {{ u }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="checkbox-container">
+        <mat-checkbox formControlName="isActive" color="primary">Active Product</mat-checkbox>
+      </div>
+    }
+</mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+@if (isViewMode) { <span class="record-preview-note">Read-only preview</span> }
+      <button mat-button type="button" (click)="onCancel()">{{ isViewMode ? 'Close' : 'Cancel' }}</button>
+      <button *ngIf="!isViewMode" mat-flat-button color="primary" type="submit" [disabled]="productForm.invalid">
+        {{ isEditMode ? 'Update Product' : 'Add Product' }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+</div>

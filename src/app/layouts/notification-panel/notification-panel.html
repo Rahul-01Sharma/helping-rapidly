@@ -1,0 +1,31 @@
+@if (isOpen) {
+  <div class="notification-panel-overlay" (click)="close()"></div>
+  <div class="notification-panel">
+    <div class="panel-header">
+      <h3>Notifications ({{ notificationService.unreadCount() }})</h3>
+      <button mat-button (click)="notificationService.markAllAsRead()">Mark all read</button>
+      <button mat-icon-button (click)="close()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="panel-content">
+      @if (notificationService.notifications().length === 0) {
+        <div class="empty-state">
+          <mat-icon>notifications_none</mat-icon>
+          <p>No notifications</p>
+        </div>
+      } @else {
+        <mat-list>
+          @for (n of notificationService.notifications(); track n.id) {
+            <mat-list-item class="notification-item" [class.unread]="!n.read" [class.clickable]="n.referenceId || n.link" (click)="onNotificationClick(n)">
+              <mat-icon matListItemIcon [class]="'type-' + n.type">{{ getIcon(n.type) }}</mat-icon>
+              <div matListItemTitle class="notification-title">{{ n.title }}</div>
+              <div matListItemLine class="notification-message">{{ n.message }}</div>
+              <div matListItemLine class="notification-time">{{ n.timestamp | date:'short' }}</div>
+            </mat-list-item>
+          }
+        </mat-list>
+      }
+    </div>
+  </div>
+}

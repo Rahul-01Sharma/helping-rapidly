@@ -1,0 +1,80 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon class="title-icon">inventory_2</mat-icon>
+  <span>{{ isEditMode ? 'Edit Product' : 'Add New Product' }}</span>
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <form [formGroup]="productForm" class="dialog-form">
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="form-field full-width">
+        <mat-label>Product Name</mat-label>
+        <input matInput formControlName="name" placeholder="e.g. Copper Wire 1.5mm" required />
+        @if (productForm.get('name')?.hasError('required')) {
+          <mat-error>Name is required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row split">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Part Number (SKU)</mat-label>
+        <input matInput formControlName="partNumber" placeholder="e.g. CW-150-COP" required />
+        @if (productForm.get('partNumber')?.hasError('required')) {
+          <mat-error>Part Number is required</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>QR / Barcode</mat-label>
+        <input matInput formControlName="qrCode" placeholder="Scan or enter code" />
+      </mat-form-field>
+    </div>
+
+    <div class="form-row split">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Service Category</mat-label>
+        <mat-select formControlName="serviceCategoryId" required>
+          <app-multiselect-tools label="Service Category" />
+          @for (cat of categories; track cat.id) {
+            <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+          }
+        </mat-select>
+        @if (productForm.get('serviceCategoryId')?.hasError('required')) {
+          <mat-error>Category is required</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Unit of Measure</mat-label>
+        <input matInput formControlName="unitOfMeasure" placeholder="e.g. pcs, meter, kg" required />
+        @if (productForm.get('unitOfMeasure')?.hasError('required')) {
+          <mat-error>Unit of measure is required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row split align-center">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Unit Price (Rs)</mat-label>
+        <input type="number" matInput formControlName="unitPrice" placeholder="0.00" required />
+        @if (productForm.get('unitPrice')?.hasError('required')) {
+          <mat-error>Price is required</mat-error>
+        }
+        @if (productForm.get('unitPrice')?.hasError('min')) {
+          <mat-error>Price cannot be negative</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="checkbox-container">
+        <mat-checkbox formControlName="isActive">Active / Available</mat-checkbox>
+      </div>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-button class="btn-secondary" (click)="onCancel()">Cancel</button>
+  <button mat-raised-button class="btn-primary" [disabled]="productForm.invalid" (click)="onSubmit()">
+    {{ isEditMode ? 'Update Product' : 'Create Product' }}
+  </button>
+</mat-dialog-actions>

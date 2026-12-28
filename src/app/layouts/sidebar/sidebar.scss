@@ -1,0 +1,311 @@
+@use '../../themes/variables' as *;
+@use '../../themes/mixins' as *;
+
+// Drawer mode applies strictly below the desktop breakpoint (desktop starts at exactly 1024px).
+$rh-mobile-max: $rh-breakpoint-lg - 0.02;
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: $rh-sidebar-width;
+  height: 100vh;
+  height: 100dvh;
+  background: linear-gradient(180deg, #171a20 0%, #101217 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  transition: width $rh-transition-normal;
+  overflow: hidden;
+
+  &.collapsed {
+    width: $rh-sidebar-collapsed-width;
+  }
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  height: $rh-header-height;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  color: #ff4d4d;
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.logo-text {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.logo-copy { display: flex; flex-direction: column; line-height: 1; }
+.logo-kicker { margin-top: 5px; color: rgba(255,255,255,.42); font-size: 8px; font-weight: 700; letter-spacing: 1.6px; }
+
+.toggle-btn {
+  color: rgba(255, 255, 255, 0.7);
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 10px;
+  
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: $rh-radius-md;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  transition: all $rh-transition-fast;
+  margin-bottom: 2px;
+  cursor: pointer;
+  border: 1px solid transparent;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #fff;
+  }
+
+  &.active {
+    background: linear-gradient(90deg, rgba(255, 42, 42, .2), rgba(255, 42, 42, .08));
+    color: #fff;
+    font-weight: 600;
+    border-color: rgba(255, 77, 77, .25);
+
+    .nav-icon {
+      color: #ff6b6b;
+    }
+  }
+}
+
+.nav-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.nav-label {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.nav-badge {
+  margin-left: auto;
+  background: $rh-danger;
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: $rh-radius-full;
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.version-info {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #36c98f; box-shadow: 0 0 0 3px rgba(54,201,143,.12); }
+
+.collapsed {
+  .nav-item {
+    justify-content: center;
+    padding: 10px;
+  }
+
+  // Icon rail: only the expand button is shown, centred, so it no longer sits on top of the logo.
+  .sidebar-header {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .logo {
+    display: none;
+  }
+}
+
+// Sub-page flyout for collapsed groups (fixed so the sidebar's overflow never clips it).
+.nav-flyout {
+  position: fixed;
+  left: $rh-sidebar-collapsed-width;
+  min-width: 220px;
+  max-width: calc(100vw - #{$rh-sidebar-collapsed-width} - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  padding: 6px;
+  background: #171a20;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: $rh-radius-lg;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  z-index: 1001;
+}
+
+.nav-flyout-title {
+  padding: 8px 12px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.nav-flyout-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: $rh-radius-md;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background $rh-transition-fast, color $rh-transition-fast;
+
+  .nav-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    outline: none;
+  }
+
+  &.active {
+    background: linear-gradient(90deg, rgba(255, 42, 42, 0.2), rgba(255, 42, 42, 0.08));
+    color: #fff;
+    font-weight: 600;
+
+    .nav-icon {
+      color: #ff6b6b;
+    }
+  }
+}
+
+@media (max-width: $rh-mobile-max) {
+  // Off-canvas drawer: hidden (and removed from the tab order) until opened from the header menu button.
+  .sidebar {
+    width: min(300px, 86vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform $rh-transition-normal, visibility 0s linear 250ms;
+
+    &.collapsed {
+      width: min(300px, 86vw);
+      transform: translateX(-100%);
+    }
+
+    &.mobile-open {
+      transform: translateX(0);
+      visibility: visible;
+      box-shadow: 0 0 48px rgba(0, 0, 0, 0.45);
+      transition: transform $rh-transition-normal, visibility 0s;
+    }
+  }
+
+  .sidebar-nav {
+    overscroll-behavior: contain;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+
+  // Comfortable touch targets inside the drawer.
+  .nav-item {
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition: none; }
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 2px;
+
+  .group-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    text-align: left;
+    font-family: inherit;
+    
+    .expand-icon {
+      margin-left: auto;
+      transition: transform $rh-transition-fast;
+    }
+  }
+
+  .nav-children {
+    display: flex;
+    flex-direction: column;
+    margin-top: 4px;
+    padding-left: 12px;
+    margin-left: 20px;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+
+    .child-item {
+      padding: 8px 12px;
+      
+      .nav-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+      .nav-label {
+        font-size: 12px;
+      }
+    }
+  }
+}
+
+
+
+.nav-children .nav-group.nested-group {
+  margin-top: 4px;
+  .group-toggle {
+    padding: 8px 12px;
+    .nav-icon { font-size: 18px; width: 18px; height: 18px; }
+    .nav-label { font-size: 12px; }
+  }
+}

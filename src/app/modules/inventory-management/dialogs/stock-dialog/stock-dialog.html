@@ -1,0 +1,133 @@
+<!-- Header -->
+<div class="stock-dialog-header">
+  <div class="header-icon">
+    <mat-icon>{{ isEditMode ? 'edit_note' : 'add_box' }}</mat-icon>
+  </div>
+  <div class="header-text">
+    <h2 class="header-title">{{ isEditMode ? 'Update Stock' : 'Add Stock' }}</h2>
+    <p class="header-subtitle">
+      {{ isEditMode ? 'Adjust on-hand quantity and reorder level for this item.' : 'Add a spare part to your warehouse inventory.' }}
+    </p>
+  </div>
+  <button mat-icon-button class="close-btn" (click)="onCancel()" aria-label="Close">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="stock-dialog-content">
+  <form [formGroup]="stockForm" class="stock-form" (ngSubmit)="onSubmit()">
+    <!-- Product -->
+    <section class="form-section">
+      <h3 class="section-label">Product</h3>
+
+      @if (isEditMode) {
+        <div class="product-summary">
+          <div class="product-avatar">{{ (productLabel[0] || 'P') | uppercase }}</div>
+          <div class="product-info">
+            <span class="product-name">{{ productLabel }}</span>
+            <span class="product-meta">
+              <span>PN: {{ partNumberLabel }}</span>
+              <span class="meta-dot"></span>
+              <mat-icon class="meta-icon">warehouse</mat-icon>
+              <span>{{ warehouseLabel }}</span>
+            </span>
+          </div>
+        </div>
+      } @else {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Product / Spare Part</mat-label>
+          <mat-icon matPrefix class="field-prefix">inventory_2</mat-icon>
+          <mat-select formControlName="sparePartId" required>
+            <app-multiselect-tools label="Product / Spare Part" />
+            @for (prod of products; track prod.id) {
+              <mat-option [value]="prod.id">
+                {{ prod.name }} <span class="option-meta">· PN {{ prod.partNumber }}</span>
+              </mat-option>
+            }
+          </mat-select>
+          @if (stockForm.get('sparePartId')?.hasError('required')) {
+            <mat-error>Please select a product</mat-error>
+          }
+        </mat-form-field>
+
+        @if (warehouses.length > 1) {
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Warehouse</mat-label>
+            <mat-icon matPrefix class="field-prefix">warehouse</mat-icon>
+            <mat-select formControlName="warehouseId">
+              <app-multiselect-tools label="Warehouse" />
+              @for (wh of warehouses; track wh.id) {
+                <mat-option [value]="wh.id">{{ wh.name || wh.warehouseName }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        } @else if (warehouses.length === 1) {
+          <div class="warehouse-note">
+            <mat-icon>warehouse</mat-icon>
+            <span>Stock will be added to <strong>{{ warehouseLabel }}</strong></span>
+          </div>
+        }
+      }
+    </section>
+
+    <!-- Stock levels -->
+    <section class="form-section">
+      <h3 class="section-label">Stock Levels</h3>
+      <div class="split-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Quantity on hand</mat-label>
+          <input type="number" matInput formControlName="quantity" min="0" placeholder="0" required />
+          <span matTextSuffix class="unit-suffix">units</span>
+          <mat-hint>Current physical stock</mat-hint>
+          @if (stockForm.get('quantity')?.hasError('required')) {
+            <mat-error>Quantity is required</mat-error>
+          }
+          @if (stockForm.get('quantity')?.hasError('min')) {
+            <mat-error>Cannot be negative</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Reorder level</mat-label>
+          <input type="number" matInput formControlName="reorderLevel" min="0" placeholder="0" required />
+          <span matTextSuffix class="unit-suffix">units</span>
+          <mat-hint>Alert when stock falls to this</mat-hint>
+          @if (stockForm.get('reorderLevel')?.hasError('required')) {
+            <mat-error>Reorder level is required</mat-error>
+          }
+          @if (stockForm.get('reorderLevel')?.hasError('min')) {
+            <mat-error>Cannot be negative</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- Live status preview -->
+    <div class="status-preview">
+      <div class="preview-text">
+        <span class="preview-label">Stock status</span>
+        <span class="preview-detail">
+          {{ quantityValue }} units on hand
+          @if (reorderValue > 0) {
+            · reorder at {{ reorderValue }}
+          }
+        </span>
+      </div>
+      <app-status-badge [status]="previewStatus.label" [type]="previewStatus.type" />
+    </div>
+    @if (isAtReorderLevel) {
+      <p class="reorder-warning">
+        <mat-icon>notification_important</mat-icon>
+        Quantity is at or below the reorder level. Plan a restock.
+      </p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions class="stock-dialog-actions">
+  <button mat-stroked-button type="button" (click)="onCancel()">Cancel</button>
+  <button mat-flat-button color="primary" type="button" [disabled]="stockForm.invalid" (click)="onSubmit()">
+    <mat-icon>{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+    {{ isEditMode ? 'Save Changes' : 'Add Stock' }}
+  </button>
+</mat-dialog-actions>

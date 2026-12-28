@@ -1,0 +1,227 @@
+:host {
+  display: block;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--card-bg, #ffffff);
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  overflow: hidden;
+
+  .filter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s ease;
+    gap: 16px;
+    min-height: 44px;
+
+    &:hover {
+      background-color: #f8fafc;
+    }
+
+    .filter-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      flex: 0 0 auto;
+      
+      mat-icon {
+        color: #64748b;
+        font-size: 22px;
+        width: 22px;
+        height: 22px;
+      }
+    }
+
+    .toggle-arrow {
+      color: #64748b;
+      transition: transform 180ms ease;
+
+      &.expanded {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .filter-chips {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
+
+    .filter-field {
+      width: 100%;
+      
+      ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+        display: none !important;
+      }
+    }
+  }
+
+  .filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 0;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 1200px) {
+  .filter-panel .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .filter-panel {
+    .filter-header { padding: 14px 16px; flex-wrap: wrap; }
+    .filter-chips { order: 3; flex-basis: 100%; }
+    .filter-grid { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 12px; }
+  }
+}
+
+/* Inline mode: when projected into <app-search-bar>, the panel is a compact
+   "Filters" button and its controls open as a popover under the toolbar. */
+:host-context(app-search-bar), :host-context(.inline-filter-toolbar) {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  position: static;
+
+  .filter-panel {
+    position: static;
+    overflow: visible;
+    flex-direction: row;
+    height: 42px;
+    box-sizing: border-box;
+  }
+
+  .filter-panel .filter-header {
+    height: 100%;
+    min-height: 0;
+    padding: 0 14px;
+    border-bottom: 0;
+    border-radius: 12px;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .filter-panel .filter-chips { display: none; }
+
+  .filter-panel .filter-grid {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-height: 60dvh;
+    overflow: auto;
+    background: var(--card-bg, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
+  }
+}
+
+/* Applied-filter chips (shown right after the Status switch in list toolbars). */
+.applied-filters {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.applied-filters .applied-chip { flex: 0 0 auto; }
+
+/* Clear stays visible at the right edge while the chips scroll underneath it. */
+.applied-filters .clear-all-btn {
+  position: sticky;
+  right: 0;
+  flex: 0 0 auto;
+  background: var(--card-bg, #fff);
+}
+
+.applied-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 220px;
+  height: 32px;
+  padding: 0 4px 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: var(--card-bg, #fff);
+  color: #334155;
+  font-size: 13px;
+  white-space: nowrap;
+
+  .chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .chip-text strong { font-weight: 600; color: #64748b; }
+}
+
+.chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+
+  mat-icon { width: 16px; height: 16px; font-size: 16px; }
+  &:hover { background: #f1f5f9; color: #334155; }
+  &:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+}
+
+.more-chip {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px dashed #94a3b8;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #475569;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover { background: #f1f5f9; border-color: #64748b; }
+  &:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+}

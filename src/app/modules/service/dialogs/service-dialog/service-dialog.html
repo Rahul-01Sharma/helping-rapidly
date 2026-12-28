@@ -1,0 +1,249 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon>{{ isEditMode ? 'edit' : 'add_circle' }}</mat-icon>
+  <span>{{ isEditMode ? 'Edit Service' : 'Add New Service' }}</span>
+</h2>
+
+<mat-dialog-content class="dialog-content no-padding">
+  <mat-tab-group animationDuration="0ms" class="dialog-tabs">
+    <!-- Tab 1: Basic Details -->
+    <mat-tab label="Basic Details">
+      <form [formGroup]="serviceForm" (ngSubmit)="onSubmit()" class="basic-details-form">
+        <div class="form-grid">
+          <!-- Service Type Dropdown -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Parent Service Type</mat-label>
+            <mat-select formControlName="serviceTypeId" required>
+              <app-multiselect-tools label="Parent Service Type" />
+              @for (type of serviceTypes(); track type.id) {
+                <mat-option [value]="type.id">{{ type.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>Parent service type is required</mat-error>
+          </mat-form-field>
+
+          <!-- Name & Slug -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Name</mat-label>
+            <input matInput formControlName="name" placeholder="Enter service name" required />
+            <mat-error>Name is required</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Slug (Auto-generated)</mat-label>
+            <input matInput formControlName="slug" placeholder="Slug will be auto-generated" />
+          </mat-form-field>
+
+          <!-- Description -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Description</mat-label>
+            <textarea
+              matInput
+              formControlName="description"
+              placeholder="Enter description"
+              rows="2"
+              required
+            ></textarea>
+            <mat-error>Description is required</mat-error>
+          </mat-form-field>
+
+          <!-- Image Upload -->
+          <div class="file-upload-container full-width" style="margin-bottom: 16px">
+            <label
+              class="upload-label"
+              style="display: block; font-weight: 500; margin-bottom: 8px; color: #475569"
+              >Service Image</label
+            >
+            <div
+              class="upload-box-wrapper"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                border: 1px dashed #cbd5e1;
+                border-radius: 12px;
+                padding: 16px;
+                background-color: #f8fafc;
+              "
+            >
+              @if (previewUrl) {
+                <div
+                  class="preview-box"
+                  style="
+                    width: 60px;
+                    height: 60px;
+                    border-radius: 8px;
+                    overflow: hidden;
+                    border: 1px solid #e2e8f0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    background-color: white;
+                  "
+                >
+                  @if (!previewFailed()) {
+                    <img
+                      [src]="previewUrl"
+                      alt="Service Image"
+                      (error)="previewFailed.set(true)"
+                      style="width: 100%; height: 100%; object-fit: contain"
+                    />
+                  } @else {
+                    <mat-icon aria-label="Image unavailable">broken_image</mat-icon>
+                  }
+                </div>
+              }
+              <div class="upload-actions" style="display: flex; flex-direction: column; gap: 4px">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="fileInput.click()"
+                  style="border-radius: 8px"
+                >
+                  <mat-icon>cloud_upload</mat-icon>
+                  <span>Choose Picture</span>
+                </button>
+                <input
+                  #fileInput
+                  type="file"
+                  (change)="onFileSelected($event)"
+                  accept="image/*"
+                  style="display: none"
+                />
+
+                @if (fileError) {
+                  <p
+                    class="upload-hint error"
+                    style="font-size: 12px; color: #dc2626; margin: 0; font-weight: 500"
+                  >
+                    {{ fileError }}
+                  </p>
+                } @else if (previewFailed()) {
+                  <p role="status" style="font-size: 12px; color: #dc2626; margin: 0">
+                    Image could not be loaded. Choose a replacement picture.
+                  </p>
+                } @else if (selectedFile) {
+                  <p
+                    class="upload-hint success"
+                    style="font-size: 12px; color: #10b981; margin: 0; font-weight: 500"
+                  >
+                    ✓ Selected: {{ selectedFile.name }}
+                  </p>
+                } @else if (previewUrl) {
+                  <p class="upload-hint" style="font-size: 12px; color: #64748b; margin: 0">
+                    Current service image
+                  </p>
+                } @else {
+                  <p class="upload-hint" style="font-size: 12px; color: #64748b; margin: 0">
+                    No picture chosen
+                  </p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Base Price, Duration, Warranty -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Base Price (₹)</mat-label>
+            <input matInput type="number" formControlName="basePrice" placeholder="0" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Minimum Price (Rs)</mat-label>
+            <input matInput type="number" formControlName="minimumPrice" placeholder="0" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Maximum Price (Rs)</mat-label>
+            <input matInput type="number" formControlName="maximumPrice" placeholder="0" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Duration (Minutes)</mat-label>
+            <input matInput type="number" formControlName="durationMinutes" placeholder="0" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Warranty (Days)</mat-label>
+            <input matInput type="number" formControlName="warrantyDays" placeholder="0" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Display Order</mat-label>
+            <input matInput type="number" formControlName="displayOrder" placeholder="0" required />
+          </mat-form-field>
+
+          <!-- Checkboxes -->
+          <div class="checkbox-group full-width">
+            <mat-checkbox formControlName="requiresInspection">Requires Inspection</mat-checkbox>
+            <mat-checkbox formControlName="isInstantBookable">Instant Bookable</mat-checkbox>
+            <mat-checkbox formControlName="isEmergencyAvailable">Emergency Available</mat-checkbox>
+            <mat-checkbox formControlName="isBiddable">Is Biddable</mat-checkbox>
+            <mat-checkbox formControlName="isTimeBased">Time Based Service</mat-checkbox>
+            <mat-checkbox formControlName="isActive">Active Status</mat-checkbox>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="onCancel()">Cancel</button>
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="
+              serviceForm.invalid ||
+              !!fileError ||
+              isLoadingServiceTypes() ||
+              (!!selectedFile && previewFailed())
+            "
+          >
+            {{ isEditMode ? 'Save Changes' : 'Create Service' }}
+          </button>
+        </div>
+      </form>
+    </mat-tab>
+
+    @if (isEditMode) {
+      <!-- Tab 2: Variants -->
+      <mat-tab label="Variants & Pricing">
+        <div class="tab-pane">
+          <app-service-variants-tab [serviceId]="serviceId()" />
+        </div>
+      </mat-tab>
+
+      <!-- Tab 3: Zones -->
+      <mat-tab label="Service Zones">
+        <div class="tab-pane">
+          <app-service-zones-tab [serviceId]="serviceId()" />
+        </div>
+      </mat-tab>
+
+      <!-- Tab 4: Content & Media -->
+      <mat-tab label="Content & Media">
+        <div class="tab-pane">
+          <app-service-content-tab [serviceId]="serviceId()" />
+        </div>
+      </mat-tab>
+
+      <!-- Tab 5: Process -->
+      <mat-tab label="Process">
+        <div class="tab-pane">
+          <app-service-process-tab [serviceId]="serviceId()" />
+        </div>
+      </mat-tab>
+
+      <!-- Tab 6: FAQs -->
+      <mat-tab label="FAQs">
+        <div class="tab-pane">
+          <app-service-faqs-tab [serviceId]="serviceId()" />
+        </div>
+      </mat-tab>
+
+      <!-- Tab 7: Reviews -->
+      <mat-tab label="Reviews">
+        <div class="tab-pane">
+          <app-service-reviews-tab [serviceId]="serviceId()" />
+        </div>
+      </mat-tab>
+    }
+  </mat-tab-group>
+</mat-dialog-content>
+

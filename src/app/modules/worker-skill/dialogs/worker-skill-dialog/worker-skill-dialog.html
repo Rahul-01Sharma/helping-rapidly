@@ -1,0 +1,61 @@
+@if (isViewMode) { <app-detail-header title="Worker skill details" section="worker skill" /> } @else { <h2 mat-dialog-title class="dialog-title">
+  <mat-icon>{{ isViewMode ? 'visibility' : (isEditMode ? 'edit' : 'add_circle') }}</mat-icon>
+  <span>{{ isViewMode ? 'View Worker Skill' : (isEditMode ? 'Edit Worker Skill' : 'Add New Worker Skill') }}</span>
+</h2> }
+
+<form [formGroup]="skillForm" (ngSubmit)="onSubmit()">
+  <mat-dialog-content class="dialog-content">
+    @if (isViewMode) {
+      <section class="skill-summary">
+        <div class="skill-symbol"><mat-icon>psychology</mat-icon></div>
+        <div><span class="eyebrow">WORKER SKILL</span><h3>{{ data.skill?.name || 'Unnamed skill' }}</h3></div>
+      </section>
+      <dl class="skill-details">
+        <div><dt>Service category</dt><dd>{{ categoryName }}</dd></div>
+      </dl>
+    } @else {
+    <div class="form-grid">
+      <!-- Name -->
+      <mat-form-field appearance="outline" class="form-field full-width">
+        <mat-label>Skill Name</mat-label>
+        <input matInput formControlName="name" placeholder="Enter skill name" required />
+        <mat-error>Skill name is required</mat-error>
+      </mat-form-field>
+
+      <!-- Service Category -->
+      <mat-form-field appearance="outline" class="form-field full-width">
+        <mat-label>Service Category</mat-label>
+        <mat-select formControlName="serviceCategoryId" required>
+          <app-multiselect-tools label="Service Category" />
+          @if (missingSelectedCategory) {
+            <mat-option [value]="data.skill?.serviceCategoryId">{{ categoryName }}</mat-option>
+          }
+          @for (category of categories(); track category.id) {
+            <mat-option [value]="category.id">{{ category.name }}{{ category.isActive === false ? ' (Inactive)' : '' }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Service category is required</mat-error>
+      </mat-form-field>
+    </div>
+    }
+    @if (isLoadingCategories()) {
+      <p class="load-status" role="status">Loading service categories…</p>
+    } @else if (categoriesError()) {
+      <div class="load-status error" role="alert">Could not load service categories.
+        <button mat-button type="button" (click)="loadCategories()">Retry</button>
+      </div>
+    } @else if (!isViewMode && !categories().length) {
+      <p class="load-status">No service categories available.</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="dialog-actions">
+@if (isViewMode) { <span class="record-preview-note">Read-only preview</span> }
+    <button mat-button type="button" (click)="onCancel()">{{ isViewMode ? 'Close' : 'Cancel' }}</button>
+    @if (!isViewMode) {
+      <button mat-flat-button color="primary" type="submit" [disabled]="skillForm.invalid || isLoadingCategories() || categoriesError()">
+        {{ isEditMode ? 'Save Changes' : 'Create Skill' }}
+      </button>
+    }
+  </mat-dialog-actions>
+</form>

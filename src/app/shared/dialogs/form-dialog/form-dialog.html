@@ -1,0 +1,39 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<mat-dialog-content class="form-content">
+  <div class="form-grid">
+    @for (field of data.fields; track field.key) {
+      @switch (field.type) {
+        @case ('select') {
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ field.label }}</mat-label>
+            <mat-select [(value)]="formValues[field.key]" [required]="field.required || false">
+              <app-multiselect-tools label="options" />
+              @for (opt of field.options; track opt.value) {
+                <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        @case ('textarea') {
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ field.label }}</mat-label>
+            <textarea matInput [(ngModel)]="formValues[field.key]" rows="3" [placeholder]="field.placeholder || ''"></textarea>
+          </mat-form-field>
+        }
+        @default {
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ field.label }}</mat-label>
+            <input matInput [type]="field.type" [(ngModel)]="formValues[field.key]" [required]="field.required || false" [placeholder]="field.placeholder || ''" />
+          </mat-form-field>
+        }
+      }
+    }
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Cancel</button>
+  <button mat-flat-button color="primary" (click)="onSave()">
+    <mat-icon>save</mat-icon>
+    {{ data.submitText || 'Save' }}
+  </button>
+</mat-dialog-actions>

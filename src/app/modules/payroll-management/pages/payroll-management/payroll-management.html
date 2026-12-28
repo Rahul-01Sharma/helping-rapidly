@@ -1,0 +1,77 @@
+<div class="page-container flex flex-col gap-6 p-6">
+  <app-page-header title="Payroll Management" [showAddButton]="true" addButtonText="Process Payroll" (addButtonClick)="onAdd()">
+    
+    
+    <div actions class="module-actions">
+      <button mat-stroked-button color="primary" (click)="onExportExcel()" [disabled]="isExportingExcel()">
+        <mat-icon>{{ isExportingExcel() ? 'autorenew' : 'grid_on' }}</mat-icon>
+        Export Excel
+      </button>
+      <button mat-stroked-button color="primary" (click)="onExportPdf()" [disabled]="isExportingPdf()">
+        <mat-icon>{{ isExportingPdf() ? 'autorenew' : 'picture_as_pdf' }}</mat-icon>
+        Export PDF
+      </button>
+    </div>
+  </app-page-header>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('employees')">
+      <app-stat-card title="Total Employees" [value]="dashboardStats().totalEmployees" color="customers" icon="groups" />
+    </div>
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('paid')">
+      <app-stat-card title="Salary Paid" [value]="dashboardStats().salaryPaid" prefix="₹" color="workers" icon="payments" />
+    </div>
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('pending')">
+      <app-stat-card title="Pending Salary" [value]="dashboardStats().pendingSalary" prefix="₹" color="inventory" icon="hourglass_empty" />
+    </div>
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('processed')">
+      <app-stat-card title="Payroll Processed" [value]="dashboardStats().payrollProcessed" color="revenue" icon="verified" />
+    </div>
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('upcoming')">
+      <app-stat-card title="Upcoming Payroll" [value]="dashboardStats().upcomingPayroll" color="bookings" icon="upcoming" />
+    </div>
+    <div class="clickable-card cursor-pointer hover:scale-[1.02] transition-transform duration-200" 
+         
+         (click)="onCardClick('summary')">
+      <app-stat-card title="Monthly Payroll Summary" [value]="dashboardStats().monthlyPayrollSummary" prefix="₹" color="amc" icon="summarize" />
+    </div>
+  </div>
+
+  <div class="page-toolbar">
+    <app-filter-panel
+      [config]="filterConfig"
+      [activeFilters]="activeFilters()"
+      (apply)="onFilterApply($event)"
+      (reset)="onFilterReset()" />
+    <app-search-bar
+      placeholder="Search payroll..."
+      [value]="initialSearch"
+      (searchChange)="onSearch($event)" />
+  </div>
+
+  <mat-card class="table-card overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm rounded-xl">
+    <app-data-table 
+      [columns]="columns" 
+      [data]="data()" 
+      [totalItems]="totalCount()" 
+      [pageSize]="pageSize()" [sortActive]="sortColumn()" [sortDirection]="sortDirection()" (sortChange)="onSortChange($event)"
+      [pageIndex]="pageNumber() - 1" 
+      [isLoading]="isLoading()" 
+      (pageChange)="onPageChange($event)" 
+      (viewItem)="onView($event)" 
+      (editItem)="onEdit($event)" 
+      (deleteItem)="onDelete($event)" />
+  </mat-card>
+</div>
+
+

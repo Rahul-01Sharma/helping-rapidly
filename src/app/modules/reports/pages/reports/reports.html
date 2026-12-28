@@ -1,0 +1,748 @@
+<div class="page-container reports-page">
+  <app-page-header
+    title="Reports & Analytics"
+    subtitle="Revenue, operations, workers, customers, zones and quality — filterable and exportable"
+    [showExportButtons]="isDataTab()"
+    [isExportingExcel]="exporting() === 'xlsx'"
+    [isExportingPdf]="exporting() === 'pdf'"
+    (exportExcelClick)="export('xlsx')"
+    (exportPdfClick)="export('pdf')"
+  />
+
+  @if (!firstLoad() && !error()) {
+    <ng-container *ngTemplateOutlet="kpiGrid; context: { $implicit: summaryKpis() }" />
+  }
+
+  <!-- ================= Tabs ================= -->
+  <div class="tabs-shell" [class.fade-left]="canScrollLeft()" [class.fade-right]="canScrollRight()">
+    @if (canScrollLeft()) {
+      <button type="button" class="tab-arrow left" (click)="scrollTabs(-1)" aria-label="Scroll tabs left">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+    }
+    <nav class="report-tabs" role="tablist" aria-label="Reports" #tabStrip
+         (scroll)="updateTabScroll()" (wheel)="onTabWheel($event)">
+      @for (t of tabs; track t.id) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.active]="activeTab() === t.id"
+          [attr.data-tab]="t.id"
+          [class.disabled]="t.locked"
+          [attr.aria-selected]="activeTab() === t.id"
+          [attr.aria-disabled]="t.locked || null"
+          [matTooltip]="t.locked ? 'Needs finance access' : ''"
+          (click)="selectTab(t.id)"
+        >
+          <mat-icon>{{ t.locked ? 'lock' : t.icon }}</mat-icon>
+          <span>{{ t.label }}</span>
+          @if (t.soon) {
+            <span class="soon-badge">Soon</span>
+          }
+        </button>
+      }
+    </nav>
+    @if (canScrollRight()) {
+      <button type="button" class="tab-arrow right" (click)="scrollTabs(1)" aria-label="Scroll tabs right">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    }
+  </div>
+
+  <!-- Period context + date range / filters share one row -->
+  <div class="meta-row">
+    @if (meta(); as m) {
+      <div class="context-line">
+        <mat-icon>calendar_month</mat-icon>
+        <span><strong>{{ m.periodLabel }}</strong> · {{ m.days }} days · compared with the previous {{ m.days }} days</span>
+        @if (m.isScoped) {
+          <span class="scope-pill" matTooltip="You only see data for the clusters assigned to you">
+            <mat-icon>shield</mat-icon> Your clusters only
+          </span>
+        }
+      </div>
+    }
+
+    <app-filter-panel [config]="reportFilterConfig()" [activeFilters]="reportFilterValues()"
+      (apply)="applyReportFilters($event)" (reset)="clearFilters()">
+      <div filter-extra class="report-date-control">
+      <button
+        type="button"
+        class="date-trigger"
+        [matMenuTriggerFor]="dateMenu"
+        #dateTrigger="matMenuTrigger"
+        aria-label="Choose date range"
+      >
+        <mat-icon class="lead">calendar_month</mat-icon>
+        <span class="date-text">
+          <span class="date-caption">Date range</span>
+          <span class="date-value"><strong>{{ presetLabel() }}</strong> · {{ rangeLabel() }}</span>
+        </span>
+        <mat-icon class="caret">expand_more</mat-icon>
+      </button>
+
+      <mat-menu #dateMenu="matMenu" class="report-date-menu" xPosition="before">
+        <ng-template matMenuContent>
+          <app-date-range-panel
+            [presets]="presets"
+            [activeId]="preset()"
+            [from]="fromDate()"
+            [to]="toDate()"
+            [maxDate]="maxDate"
+            (presetSelected)="choosePreset($any($event))"
+            (rangeApplied)="applyCustomRange($event); dateTrigger.closeMenu()"
+            (cancelled)="dateTrigger.closeMenu()"
+          />
+        </ng-template>
+      </mat-menu>
+
+      </div>
+    </app-filter-panel>
+
+  </div>
+
+  <section class="report-content-scroll" tabindex="0" aria-label="Report results">
+  <!-- ================= Content ================= -->
+  @if (error()) {
+    <div class="panel state-panel">
+      <mat-icon class="state-icon error">error_outline</mat-icon>
+      <h3>Couldn't load this report</h3>
+      <p>{{ error() }}</p>
+      <p>Use the refresh button to try again.</p>
+    </div>
+  } @else if (firstLoad()) {
+    <ng-container *ngTemplateOutlet="skeleton" />
+  } @else {
+    <div class="content" [class.refreshing]="isLoading()">
+      @switch (activeTab()) {
+        <!-- ================= OVERVIEW ================= -->
+        @case ('overview') {
+          @if (overview(); as r) {
+
+            <div class="grid-2-1">
+              <div class="panel">
+                <div class="panel-head"><h3>Revenue & bookings</h3><span>{{ r.meta.granularity }}</span></div>
+                <ng-container *ngTemplateOutlet="chart; context: { $implicit: overviewTrend() }" />
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Booking status</h3></div>
+                @if (r.statusMix.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: statusDonut() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No bookings in this period' }" />
+                }
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <ng-container *ngTemplateOutlet="topTable; context: { title: 'Top services', rows: r.topServices, label: 'Service' }" />
+              <ng-container *ngTemplateOutlet="topTable; context: { title: 'Top zones', rows: r.topZones, label: 'Zone' }" />
+            </div>
+          }
+        }
+
+        <!-- ================= REVENUE ================= -->
+        @case ('revenue') {
+          @if (revenue(); as r) {
+
+            <div class="grid-2-1">
+              <div class="panel">
+                <div class="panel-head"><h3>Collections trend</h3><span>Gross · Refunds · Net</span></div>
+                <ng-container *ngTemplateOutlet="chart; context: { $implicit: revenueTrend() }" />
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Where the money goes</h3></div>
+                @if (r.split.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: revenueSplit() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No payments in this period' }" />
+                }
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="panel">
+                <div class="panel-head"><h3>By service category</h3></div>
+                @if (r.byCategory.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: categoryBars() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No data' }" />
+                }
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>By payment method</h3></div>
+                @if (r.byPaymentMethod.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: paymentMethodDonut() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No data' }" />
+                }
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Top zones</h3></div>
+                @if (r.byZone.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: zoneBars() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No data' }" />
+                }
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="panel-head"><h3>Revenue ledger</h3><span>{{ r.ledger.length }} {{ r.meta.granularity.toLowerCase() }} rows</span></div>
+              @if (r.ledger.length) {
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Period</th><th class="num">Payments</th><th class="num">Gross</th><th class="num">Platform fee</th>
+                        <th class="num">GST</th><th class="num">Worker earnings</th><th class="num">Refunds</th><th class="num">Net</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of r.ledger; track row.period) {
+                        <tr>
+                          <td>{{ row.period }}</td>
+                          <td class="num">{{ row.payments }}</td>
+                          <td class="num">{{ money(row.gross) }}</td>
+                          <td class="num">{{ money(row.platformFee) }}</td>
+                          <td class="num">{{ money(row.gst) }}</td>
+                          <td class="num">{{ money(row.workerEarnings) }}</td>
+                          <td class="num negative">{{ row.refunds ? '−' + money(row.refunds) : '—' }}</td>
+                          <td class="num strong">{{ money(row.net) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No payments in this period' }" />
+              }
+            </div>
+          }
+        }
+
+        <!-- ================= BOOKINGS ================= -->
+        @case ('bookings') {
+          @if (bookings(); as r) {
+
+            <div class="grid-2-1">
+              <div class="panel">
+                <div class="panel-head"><h3>Booking volume</h3><span>Created · Completed · Cancelled</span></div>
+                <ng-container *ngTemplateOutlet="chart; context: { $implicit: bookingsTrend() }" />
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Fulfilment funnel</h3></div>
+                @if (r.funnel[0].value > 0) {
+                  <ol class="funnel">
+                    @for (step of r.funnel; track step.name; let i = $index) {
+                      <li>
+                        <div class="funnel-label">
+                          <span>{{ step.name }}</span>
+                          <strong>{{ step.value }}</strong>
+                        </div>
+                        <div class="funnel-track">
+                          <div class="funnel-fill" [style.width.%]="pct(step.value, r.funnel[0].value)"></div>
+                        </div>
+                        <span class="funnel-rate">
+                          {{ pct(step.value, r.funnel[0].value) }}% of created
+                          @if (i > 0) {
+                            · {{ pct(step.value, r.funnel[i - 1].value) }}% from previous step
+                          }
+                        </span>
+                      </li>
+                    }
+                  </ol>
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No bookings in this period' }" />
+                }
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head"><h3>Peak booking hours</h3><span>IST · weekday × hour</span></div>
+                <ng-container *ngTemplateOutlet="chart; context: { $implicit: heatmap() }" />
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Cancellation reasons</h3></div>
+                @if (r.cancellationReasons.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: reasonBars() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No cancellations in this period 🎉' }" />
+                }
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="panel-head"><h3>Performance by service</h3><span>{{ r.services.length }} services</span></div>
+              @if (r.services.length) {
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Service</th><th>Category</th><th class="num">Bookings</th><th class="num">Completed</th>
+                        <th class="num">Cancelled</th><th class="num">Unfulfilled</th><th>Completion</th>
+                        <th class="num">Avg assign</th><th class="num">Revenue</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of r.services; track row.service + row.category) {
+                        <tr>
+                          <td class="strong">{{ row.service }}</td>
+                          <td class="muted">{{ row.category }}</td>
+                          <td class="num">{{ row.bookings }}</td>
+                          <td class="num">{{ row.completed }}</td>
+                          <td class="num">{{ row.cancelled }}</td>
+                          <td class="num">{{ row.unfulfilled }}</td>
+                          <td>
+                            <div class="rate">
+                              <div class="rate-track"><div class="rate-fill" [style.width.%]="row.completionRate"></div></div>
+                              <span>{{ row.completionRate }}%</span>
+                            </div>
+                          </td>
+                          <td class="num">{{ row.avgAssignMinutes ? (row.avgAssignMinutes | number: '1.0-0') + ' min' : '—' }}</td>
+                          <td class="num strong">{{ money(row.revenue) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No bookings in this period' }" />
+              }
+            </div>
+          }
+        }
+
+        <!-- ================= WORKERS ================= -->
+        @case ('workers') {
+          @if (workersReport(); as r) {
+
+            <div class="grid-2-1">
+              <div class="panel">
+                <div class="panel-head"><h3>Job offers</h3><span>Sent · Accepted · Expired</span></div>
+                <ng-container *ngTemplateOutlet="chart; context: { $implicit: offersTrend() }" />
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Offer outcomes</h3></div>
+                @if (r.offerOutcomes.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: offerOutcomeDonut() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No job offers sent in this period' }" />
+                }
+              </div>
+            </div>
+
+            <div class="grid-2-1">
+              <div class="panel">
+                <div class="panel-head"><h3>Supply vs demand</h3><span>Busiest zones</span></div>
+                @if (r.supplyDemand.categories.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: supplyDemand() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No zone data' }" />
+                }
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Onboarding status</h3><span>All registered workers</span></div>
+                @if (r.onboardingMix.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: onboardingDonut() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No workers in this scope' }" />
+                }
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="panel-head"><h3>Worker leaderboard</h3><span>{{ r.leaderboard.length }} workers</span></div>
+              @if (r.leaderboard.length) {
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>#</th><th>Worker</th><th>Zone</th><th class="num">Assigned</th><th class="num">Completed</th>
+                        <th>Completion</th><th class="num">Offers</th><th class="num">Acceptance</th>
+                        <th class="num">Avg response</th><th class="num">Rating</th><th class="num">Earnings</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of r.leaderboard; track row.code + row.worker; let i = $index) {
+                        <tr>
+                          <td class="rank">{{ i + 1 }}</td>
+                          <td>
+                            <div class="person">
+                              <span class="avatar">{{ row.worker.charAt(0) }}</span>
+                              <div><strong>{{ row.worker }}</strong><small>{{ row.code }}</small></div>
+                            </div>
+                          </td>
+                          <td class="muted">{{ row.zone }}</td>
+                          <td class="num">{{ row.jobsAssigned }}</td>
+                          <td class="num">{{ row.jobsCompleted }}</td>
+                          <td>
+                            <div class="rate">
+                              <div class="rate-track"><div class="rate-fill" [style.width.%]="row.completionRate"></div></div>
+                              <span>{{ row.jobsAssigned ? row.completionRate + '%' : '—' }}</span>
+                            </div>
+                          </td>
+                          <td class="num">{{ row.offersReceived }}</td>
+                          <td class="num">{{ row.offersReceived ? row.acceptanceRate + '%' : '—' }}</td>
+                          <td class="num">{{ row.avgResponseMinutes ? (row.avgResponseMinutes | number: '1.0-1') + ' min' : '—' }}</td>
+                          <td class="num">{{ row.reviews ? (row.rating | number: '1.1-2') + ' ★' : '—' }}</td>
+                          <td class="num strong">{{ money(row.earnings) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No workers in this scope' }" />
+              }
+            </div>
+          }
+        }
+
+        <!-- ================= CUSTOMERS ================= -->
+        @case ('customers') {
+          @if (customersReport(); as r) {
+
+            <div class="grid-2-1">
+              <div class="panel">
+                <div class="panel-head"><h3>New vs returning customers</h3><span>{{ r.meta.granularity }}</span></div>
+                <ng-container *ngTemplateOutlet="chart; context: { $implicit: customerTrend() }" />
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Booking source</h3></div>
+                @if (r.sources.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: sourceDonut() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No bookings in this period' }" />
+                }
+              </div>
+            </div>
+
+            <div class="grid-2-1">
+              <div class="panel table-panel">
+                <div class="panel-head"><h3>Monthly retention cohorts</h3><span>% of each cohort booking again</span></div>
+                <div class="table-scroll">
+                  <table class="data-table cohort-table">
+                    <thead>
+                      <tr>
+                        <th>First booked</th><th class="num">Customers</th>
+                        @for (k of [0, 1, 2, 3, 4, 5]; track k) {
+                          <th class="num">{{ k === 0 ? 'Month 0' : '+' + k }}</th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of r.cohorts; track row.cohort) {
+                        <tr>
+                          <td class="strong">{{ row.cohort }}</td>
+                          <td class="num">{{ row.customers }}</td>
+                          @for (v of row.retention; track $index) {
+                            <td class="num cohort-cell" [style]="cohortCell(v)">{{ v === null ? '' : v + '%' }}</td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Booking frequency</h3><span>Active customers</span></div>
+                <ng-container *ngTemplateOutlet="chart; context: { $implicit: frequencyBars() }" />
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="panel-head"><h3>Top customers</h3><span>by spend</span></div>
+              @if (r.topCustomers.length) {
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr><th>#</th><th>Customer</th><th class="num">Bookings</th><th class="num">Completed</th><th>Favourite service</th><th>Last booking</th><th class="num">Spend</th></tr>
+                    </thead>
+                    <tbody>
+                      @for (row of r.topCustomers; track $index; let i = $index) {
+                        <tr>
+                          <td class="rank">{{ i + 1 }}</td>
+                          <td>
+                            <div class="person">
+                              <span class="avatar">{{ row.customer.charAt(0) }}</span>
+                              <div>
+                                <strong>{{ row.customer }}</strong>
+                                @if (row.isNew) {
+                                  <small class="new-tag">New customer</small>
+                                }
+                              </div>
+                            </div>
+                          </td>
+                          <td class="num">{{ row.bookings }}</td>
+                          <td class="num">{{ row.completed }}</td>
+                          <td class="muted">{{ row.favouriteService }}</td>
+                          <td class="muted">{{ row.lastBooking | date: 'd MMM, h:mm a' }}</td>
+                          <td class="num strong">{{ money(row.spend) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No customers booked in this period' }" />
+              }
+            </div>
+          }
+        }
+
+        <!-- ================= SERVICE ZONES ================= -->
+        @case ('zones') {
+          @if (zonesReport(); as r) {
+
+            <div class="panel">
+              <div class="panel-head"><h3>Coverage by zone</h3><span>Bookings vs workers</span></div>
+              @if (r.coverage.categories.length) {
+                <ng-container *ngTemplateOutlet="chart; context: { $implicit: zoneCoverage() }" />
+              } @else {
+                <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No zone activity in this period' }" />
+              }
+            </div>
+
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head"><h3>Revenue by zone</h3></div>
+                @if (r.revenueByZone.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: zoneRevenueBars() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No payments in this period' }" />
+                }
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Unfulfilled rate by zone</h3><span>No worker / rejected</span></div>
+                @if (r.unfulfilledByZone.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: zoneUnfulfilledBars() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No bookings in this period' }" />
+                }
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="panel-head"><h3>Zone scorecard</h3><span>Needs attention first</span></div>
+              @if (r.scorecard.length) {
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Zone</th><th>Health</th><th class="num">Bookings</th><th>Completion</th><th class="num">Cancelled</th>
+                        <th class="num">Unfulfilled</th><th class="num">Workers</th><th class="num">Per worker</th>
+                        <th class="num">Avg assign</th><th class="num">Rating</th><th class="num">Revenue</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of r.scorecard; track row.zone) {
+                        <tr>
+                          <td class="strong">{{ row.zone }}</td>
+                          <td>
+                            <span class="health" [class]="'health ' + row.health">
+                              {{ row.health === 'critical' ? 'Critical' : row.health === 'watch' ? 'Watch' : 'Healthy' }}
+                            </span>
+                          </td>
+                          <td class="num">{{ row.bookings }}</td>
+                          <td>
+                            <div class="rate">
+                              <div class="rate-track"><div class="rate-fill" [style.width.%]="row.completionRate"></div></div>
+                              <span>{{ row.bookings ? row.completionRate + '%' : '—' }}</span>
+                            </div>
+                          </td>
+                          <td class="num">{{ row.bookings ? row.cancellationRate + '%' : '—' }}</td>
+                          <td class="num" [class.negative]="row.unfulfilledRate >= 20">{{ row.bookings ? row.unfulfilledRate + '%' : '—' }}</td>
+                          <td class="num">{{ row.workers }} <small class="muted">({{ row.availableWorkers }} online)</small></td>
+                          <td class="num">{{ row.demandPerWorker }}</td>
+                          <td class="num">{{ row.avgAssignMinutes ? (row.avgAssignMinutes | number: '1.0-0') + ' min' : '—' }}</td>
+                          <td class="num">{{ row.rating ? (row.rating | number: '1.1-2') + ' ★' : '—' }}</td>
+                          <td class="num strong">{{ money(row.revenue) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No zones in this scope' }" />
+              }
+            </div>
+          }
+        }
+
+        <!-- ================= COMPLAINTS & QUALITY ================= -->
+        @case ('quality') {
+          @if (qualityReport(); as r) {
+
+            <div class="grid-2-1">
+              <div class="panel">
+                <div class="panel-head"><h3>Support tickets</h3><span>Raised · Resolved</span></div>
+                <ng-container *ngTemplateOutlet="chart; context: { $implicit: ticketTrend() }" />
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>By category</h3></div>
+                @if (r.byCategory.length) {
+                  <ng-container *ngTemplateOutlet="chart; context: { $implicit: ticketCategoryDonut() }" />
+                } @else {
+                  <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No tickets in this period 🎉' }" />
+                }
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head"><h3>By priority</h3></div>
+                <ng-container *ngTemplateOutlet="chart; context: { $implicit: priorityBars() }" />
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Customer ratings</h3><span>Reviews for bookings in the period</span></div>
+                <ng-container *ngTemplateOutlet="chart; context: { $implicit: ratingBars() }" />
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="panel-head"><h3>Open tickets</h3><span>Highest priority first</span></div>
+              @if (r.openTickets.length) {
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr><th>Ticket</th><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Booking</th><th class="num">Age</th></tr>
+                    </thead>
+                    <tbody>
+                      @for (row of r.openTickets; track row.ticketNumber) {
+                        <tr>
+                          <td class="strong">
+                            {{ row.ticketNumber }}
+                            @if (row.escalated) {
+                              <mat-icon class="escalated" matTooltip="Escalated">priority_high</mat-icon>
+                            }
+                          </td>
+                          <td class="subject">{{ row.subject }}</td>
+                          <td class="muted">{{ row.category }}</td>
+                          <td><span [class]="'priority ' + row.priority.toLowerCase()">{{ row.priority }}</span></td>
+                          <td class="muted">{{ row.status }}</td>
+                          <td class="muted">{{ row.bookingNumber }}</td>
+                          <td class="num" [class.negative]="row.ageHours > 48">{{ ageLabel(row.ageHours) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No open tickets from this period 🎉' }" />
+              }
+            </div>
+          }
+        }
+      }
+    </div>
+  }
+  </section>
+</div>
+
+<!-- ================= Templates ================= -->
+
+<ng-template #kpiGrid let-kpis>
+  <div class="kpi-grid report-summary-cards">
+    @for (k of kpis; track k.key) {
+      <app-stat-card [title]="k.label" [value]="formatKpi(k)" [icon]="kpiIcon(k)"
+        [subtitle]="kpiComparison(k)" [matTooltip]="k.definition" color="primary" />
+    }
+  </div>
+</ng-template>
+
+<ng-template #chart let-c>
+  @if (c) {
+    <apx-chart
+      [series]="c.series"
+      [chart]="c.chart"
+      [xaxis]="c.xaxis"
+      [yaxis]="c.yaxis"
+      [labels]="c.labels"
+      [colors]="c.colors"
+      [stroke]="c.stroke"
+      [fill]="c.fill"
+      [markers]="c.markers"
+      [dataLabels]="c.dataLabels"
+      [plotOptions]="c.plotOptions"
+      [legend]="c.legend"
+      [tooltip]="c.tooltip"
+      [grid]="c.grid"
+      [theme]="c.theme"
+    />
+  }
+</ng-template>
+
+<ng-template #topTable let-title="title" let-rows="rows" let-label="label">
+  <div class="panel table-panel">
+    <div class="panel-head"><h3>{{ title }}</h3><span>by revenue</span></div>
+    @if (rows.length) {
+      <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>{{ label }}</th><th class="num">Bookings</th><th class="num">Completed</th><th>Share</th><th class="num">Revenue</th></tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.name; let i = $index) {
+            <tr>
+              <td class="rank">{{ i + 1 }}</td>
+              <td class="strong">{{ row.name }}</td>
+              <td class="num">{{ row.bookings }}</td>
+              <td class="num">{{ row.completed }}</td>
+              <td>
+                <div class="rate">
+                  <div class="rate-track"><div class="rate-fill brand" [style.width.%]="pct(row.revenue, maxRevenue(rows))"></div></div>
+                </div>
+              </td>
+              <td class="num strong">{{ money(row.revenue) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      </div>
+    } @else {
+      <ng-container *ngTemplateOutlet="empty; context: { $implicit: 'No bookings in this period' }" />
+    }
+  </div>
+</ng-template>
+
+<ng-template #searchBox let-query let-placeholder="placeholder">
+  <div class="select-search" (click)="$event.stopPropagation()">
+    <mat-icon>search</mat-icon>
+    <input
+      type="text"
+      [placeholder]="placeholder"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+      (keydown)="$event.stopPropagation()"
+      autocomplete="off"
+      [attr.aria-label]="placeholder"
+    />
+    @if (query()) {
+      <button type="button" class="search-clear" (click)="query.set('')" aria-label="Clear search">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </div>
+</ng-template>
+
+<ng-template #empty let-text>
+  <div class="empty">
+    <mat-icon>query_stats</mat-icon>
+    <p>{{ text }}</p>
+  </div>
+</ng-template>
+
+<ng-template #skeleton>
+  <div class="kpi-grid">
+    @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+      <div class="kpi"><div class="sk sk-sm"></div><div class="sk sk-lg"></div><div class="sk sk-sm"></div></div>
+    }
+  </div>
+  <div class="grid-2-1">
+    <div class="panel"><div class="sk sk-chart"></div></div>
+    <div class="panel"><div class="sk sk-chart"></div></div>
+  </div>
+</ng-template>

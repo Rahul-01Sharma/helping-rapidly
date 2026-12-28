@@ -1,0 +1,150 @@
+<div class="page-container">
+  <app-page-header
+    title="Service Zone Management"
+    [showAddButton]="true"
+    addButtonText="Add Zone"
+    (addButtonClick)="onAddNew()"
+    [showExportButtons]="true"
+    [isExportingExcel]="isExportingExcel()"
+    [isExportingPdf]="isExportingPdf()"
+    (exportExcelClick)="onExportExcel()"
+    (exportPdfClick)="onExportPdf()"
+  >
+  </app-page-header>
+
+  <div class="stats-grid">
+    @for (stat of statCards; track stat.title) {
+      <div
+        class="clickable-card"
+        [class.active]="activeCard() === stat.title"
+        (click)="onStatCardClick(stat.title)"
+      >
+        <app-stat-card [title]="stat.title" [value]="stat.value" [icon]="stat.icon" [change]="stat.change" [color]="stat.color" />
+      </div>
+    }
+  </div>
+  <div class="tab-bar">
+    <button mat-stroked-button [class.active]="activeTab() === 'zones'" (click)="switchTab('zones')">
+      <mat-icon>map</mat-icon> Zones
+    </button>
+    <button mat-stroked-button [class.active]="activeTab() === 'tree'" (click)="switchTab('tree')">
+      <mat-icon>account_tree</mat-icon> Tree View
+    </button>
+    <button mat-stroked-button [class.active]="activeTab() === 'pricing'" (click)="switchTab('pricing')">
+      <mat-icon>attach_money</mat-icon> Pricing
+    </button>
+  </div>
+
+  @if (activeTab() === 'zones') {
+    <div class="page-toolbar filter-toolbar">
+      <app-filter-panel [hasExternalFilters]="hasExternalFilters()" 
+    [config]="filterConfig()"
+    [activeFilters]="activeFilters()"
+    (apply)="onApplyFilters($event)"
+    (reset)="onResetFilters()"
+    class="mb-6"
+  />
+      <app-search-bar [filterConfig]="filterConfig()" [activeFilters]="activeFilters()" (filtersChange)="onApplyFilters($event)" (searchChange)="onSearch($event)" placeholder="Search zones..." />
+
+      <!-- <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Status</mat-label>
+        <mat-select [value]="statusFilter()" (selectionChange)="onStatusChange($event.value)">
+          <app-multiselect-tools label="Status" />
+          <mat-option [value]="null">All Statuses</mat-option>
+          <mat-option [value]="true">Active</mat-option>
+          <mat-option [value]="false">Inactive</mat-option>
+        </mat-select>
+      </mat-form-field> -->
+
+      <!-- <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Zone Type</mat-label>
+        <mat-select [value]="typeFilter()" (selectionChange)="onTypeChange($event.value)">
+          <app-multiselect-tools label="Zone Type" />
+          <mat-option [value]="null">All Types</mat-option>
+          @for (type of zoneTypes; track type.value) {
+            <mat-option [value]="type.value">{{ type.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Parent Zone</mat-label>
+        <mat-select [value]="parentFilter()" (selectionChange)="onParentChange($event.value)">
+          <app-multiselect-tools label="Parent Zone" />
+          <mat-option [value]="null">All Parent Zones</mat-option>
+          @for (p of dropdownZones(); track p.id) {
+            <mat-option [value]="p.id">{{ p.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field> -->
+
+      <button mat-flat-button color="primary" (click)="openPricingDialog()">
+        <mat-icon>price_change</mat-icon> Manage Pricing
+      </button>
+    </div>
+
+    <mat-card class="table-card">
+      <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)" 
+        [columns]="zoneColumns" 
+        [data]="data()" 
+        [totalItems]="totalCount()" 
+        [pageSize]="pageSize()"
+      [pageIndex]="pageNumber() - 1"
+        [isLoading]="isLoading()" 
+        [actions]="['view', 'edit', 'activate', 'deactivate', 'delete']"
+        (pageChange)="onPageChange($event)"
+        (viewItem)="onView($event)"
+        (editItem)="onEdit($event)"
+        (deleteItem)="onDelete($event)"
+        (customAction)="onCustomAction($event)"
+      />
+    </mat-card>
+  }
+
+  @if (activeTab() === 'tree') {
+    <app-service-zone-tree class="zone-tab-content" (viewZone)="onView($event)" (editZone)="onEdit($event)" />
+  }
+
+  @if (activeTab() === 'pricing') {
+    <mat-card class="info-card">
+      <mat-icon>info</mat-icon>
+      <p>
+        Zone pricing defines service charges per zone. Click <b>Manage Pricing</b> to create or edit
+        pricing rules for a zone.
+      </p>
+    </mat-card>
+    <div class="pricing-grid zone-tab-content" tabindex="0" role="region" aria-label="Zone pricing cards">
+      @for (zone of data(); track zone.id) {
+        <mat-card class="zone-pricing-card" (click)="openPricingDialog(zone)">
+          <mat-card-header>
+            <mat-card-title>{{ zone.name }}</mat-card-title>
+            <mat-card-subtitle>{{ zone.code || 'No code' }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="zone-meta">
+              <span
+                ><mat-icon>check_circle</mat-icon>
+                {{ zone.isServiceable ? 'Serviceable' : 'Not Serviceable' }}</span
+              >
+              <span
+                ><mat-icon>toggle_on</mat-icon> {{ zone.isActive ? 'Active' : 'Inactive' }}</span
+              >
+            </div>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-button color="primary"><mat-icon>edit</mat-icon> Edit Pricing</button>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+
+  @if (isCardLoading()) {
+    <div class="page-loader-overlay">
+      <div class="spinner"></div>
+    </div>
+  }
+</div>

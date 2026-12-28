@@ -1,0 +1,514 @@
+<div class="onboarding-container min-h-screen bg-gray-50 flex items-stretch justify-stretch font-sans">
+  
+  <!-- Left Side: Stepper Navigation -->
+  <div class="stepper-sidebar w-80 bg-gray-900 text-gray-300 flex flex-col justify-between p-6 shrink-0 border-r border-gray-800">
+    <div>
+      <div class="brand flex items-center gap-2 mb-8 border-b border-gray-800 pb-4">
+        <mat-icon class="text-red-500 scale-125">real_estate_agent</mat-icon>
+        <span class="text-white font-bold text-lg tracking-wider">JustHomes</span>
+      </div>
+
+      <div class="steps-list flex flex-col gap-1 text-xs">
+        <div class="step-item"  [class.completed]="currentStep() > 1">
+          <div class="step-num">1</div>
+          <span>OTP Verification</span>
+        </div>
+        <div class="step-item"  [class.completed]="currentStep() > 2">
+          <div class="step-num">2</div>
+          <span>Take Selfie</span>
+        </div>
+        <div class="step-item"  [class.completed]="currentStep() > 3">
+          <div class="step-num">3</div>
+          <span>Scan Aadhaar</span>
+        </div>
+        <div class="step-item"  [class.completed]="currentStep() > 4">
+          <div class="step-num">4</div>
+          <span>Scan PAN</span>
+        </div>
+        <div class="step-item"  [class.completed]="currentStep() > 5">
+          <div class="step-num">5</div>
+          <span>Scan Bank Details</span>
+        </div>
+        <div class="step-item"  [class.completed]="currentStep() > 6">
+          <div class="step-num">6</div>
+          <span>Police Clearance</span>
+        </div>
+        <div class="step-item"  [class.completed]="currentStep() > 7">
+          <div class="step-num">7</div>
+          <span>Experience (Optional)</span>
+        </div>
+        <div class="step-item"  [class.completed]="currentStep() > 8">
+          <div class="step-num">8</div>
+          <span>Medical Fitness</span>
+        </div>
+        <div class="step-item"  [class.completed]="currentStep() > 9">
+          <div class="step-num">9</div>
+          <span>Health Insurance</span>
+        </div>
+        <div class="step-item"  [class.completed]="currentStep() > 10">
+          <div class="step-num">10</div>
+          <span>Review Details</span>
+        </div>
+        <div class="step-item"  [class.completed]="currentStep() > 11">
+          <div class="step-num">11</div>
+          <span>Declarations & Submit</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-[10px] text-gray-500 font-mono border-t border-gray-800 pt-4">
+      Onboarding Partner App &copy; 2026
+    </div>
+  </div>
+
+  <!-- Right Side: Active Wizard Step Panel -->
+  <div class="wizard-panel flex-1 flex flex-col justify-center items-center p-8 bg-gray-50 overflow-y-auto">
+    
+    <div class="wizard-card w-full max-w-2xl bg-white rounded-3xl border border-gray-200 shadow-sm p-8 flex flex-col gap-6 relative">
+      
+      @if (isLoading()) {
+        <div class="absolute inset-0 bg-white/70 backdrop-blur-xs flex flex-col items-center justify-center rounded-3xl z-50">
+          <mat-spinner diameter="50"></mat-spinner>
+          <span class="text-xs font-bold text-gray-600 mt-3">Processing, please wait...</span>
+        </div>
+      }
+
+      <!-- STEP 1: MOBILE OTP VERIFICATION -->
+      @if (currentStep() === 1) {
+        <div class="step-container flex flex-col gap-4">
+          <div class="step-header">
+            <h2 class="text-xl font-bold text-gray-800">Step 1: Mobile Verification</h2>
+            <p class="text-xs text-gray-400">Verify your mobile number to create your partner profile.</p>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <mat-form-field appearance="outline" class="w-full text-xs">
+              <mat-label>Mobile Number</mat-label>
+              <input matInput [(ngModel)]="phoneNumber" placeholder="Enter 10-digit phone number" [disabled]="otpSent()" />
+            </mat-form-field>
+
+            @if (otpSent()) {
+              <mat-form-field appearance="outline" class="w-full text-xs">
+                <mat-label>Verification OTP Code</mat-label>
+                <input matInput [(ngModel)]="otpCode" placeholder="Enter 6-digit OTP code" />
+              </mat-form-field>
+            } @else {
+              <div class="grid grid-cols-2 gap-3">
+                <mat-form-field appearance="outline" class="text-xs">
+                  <mat-label>First Name</mat-label>
+                  <input matInput [(ngModel)]="firstName" placeholder="First Name" />
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="text-xs">
+                  <mat-label>Last Name</mat-label>
+                  <input matInput [(ngModel)]="lastName" placeholder="Last Name" />
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline" class="w-full text-xs">
+                <mat-label>Email Address</mat-label>
+                <input matInput [(ngModel)]="email" placeholder="example@gmail.com" />
+              </mat-form-field>
+            }
+          </div>
+
+          <div class="flex justify-end gap-2 border-t pt-4 mt-2">
+            @if (!otpSent()) {
+              <button mat-flat-button color="primary" [disabled]="!phoneNumber || !firstName" (click)="sendOtp()">Send OTP</button>
+            } @else {
+              <button mat-stroked-button (click)="otpSent.set(false)">Edit Details</button>
+              <button mat-flat-button color="primary" [disabled]="!otpCode" (click)="verifyOtp()">Verify OTP</button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- STEP 2: LIVE SELFIE CAMERA -->
+      @if (currentStep() === 2) {
+        <div class="step-container flex flex-col gap-4">
+          <div class="step-header">
+            <h2 class="text-xl font-bold text-gray-800">Step 2: Capture Live Selfie</h2>
+            <p class="text-xs text-gray-400">Capture a clear front-facing portrait to upload.</p>
+          </div>
+
+          <div class="flex flex-col items-center gap-4 py-4">
+            @if (selfiePreview) {
+              <img [src]="selfiePreview" alt="Selfie Preview" class="w-48 h-48 rounded-2xl object-cover border shadow-sm" />
+            } @else {
+              <div class="w-48 h-48 rounded-2xl bg-gray-100 border border-dashed flex flex-col items-center justify-center text-gray-400">
+                <mat-icon class="scale-150 mb-2">face</mat-icon>
+                <span class="text-[10px]">Camera stream ready</span>
+              </div>
+            }
+
+            <input type="file" #selfieInput (change)="onFileSelect($event, 'selfie')" accept="image/*" class="hidden" />
+            @if (fileErrors['selfie']) { <p class="text-xs text-red-600 mt-2" role="alert">{{ fileErrors['selfie'] }}</p> }
+            <button mat-stroked-button (click)="selfieInput.click()">
+              <mat-icon>photo_camera</mat-icon> Choose Selfie / Snap Photo
+            </button>
+          </div>
+
+          <div class="flex justify-end gap-2 border-t pt-4">
+            <button mat-flat-button color="primary" [disabled]="!selfieFile" (click)="submitSelfie()">Upload & Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 3: SCAN AADHAAR -->
+      @if (currentStep() === 3) {
+        <div class="step-container flex flex-col gap-4">
+          <div class="step-header">
+            <h2 class="text-xl font-bold text-gray-800">Step 3: Aadhaar Verification</h2>
+            <p class="text-xs text-gray-400">Upload clean front and back photos of your Aadhaar card for OCR scanning.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 py-2">
+            <!-- Front -->
+            <div class="border border-dashed rounded-2xl p-4 flex flex-col items-center gap-2 bg-gray-50/50">
+              <span class="text-xs font-bold text-gray-600">Aadhaar Front</span>
+              @if (aadhaarFrontPreview) {
+                <img [src]="aadhaarFrontPreview" alt="Front Preview" class="w-full h-24 object-cover rounded-lg border shadow-xs" />
+              } @else {
+                <div class="w-full h-24 bg-gray-100 rounded-lg flex items-center justify-center text-gray-300">
+                  <mat-icon>image</mat-icon>
+                </div>
+              }
+              <input type="file" #adFrontInput (change)="onFileSelect($event, 'aadhaar_front')" accept="image/*" class="hidden" />
+              @if (fileErrors['aadhaar_front']) { <p class="text-xs text-red-600 mt-2" role="alert">{{ fileErrors['aadhaar_front'] }}</p> }
+              <button mat-stroked-button (click)="adFrontInput.click()" class="text-xs">Upload Front</button>
+            </div>
+
+            <!-- Back -->
+            <div class="border border-dashed rounded-2xl p-4 flex flex-col items-center gap-2 bg-gray-50/50">
+              <span class="text-xs font-bold text-gray-600">Aadhaar Back</span>
+              @if (aadhaarBackPreview) {
+                <img [src]="aadhaarBackPreview" alt="Back Preview" class="w-full h-24 object-cover rounded-lg border shadow-xs" />
+              } @else {
+                <div class="w-full h-24 bg-gray-100 rounded-lg flex items-center justify-center text-gray-300">
+                  <mat-icon>image</mat-icon>
+                </div>
+              }
+              <input type="file" #adBackInput (change)="onFileSelect($event, 'aadhaar_back')" accept="image/*" class="hidden" />
+              @if (fileErrors['aadhaar_back']) { <p class="text-xs text-red-600 mt-2" role="alert">{{ fileErrors['aadhaar_back'] }}</p> }
+              <button mat-stroked-button (click)="adBackInput.click()" class="text-xs">Upload Back</button>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 border-t pt-4">
+            <button mat-flat-button color="primary" [disabled]="!aadhaarFrontFile || !aadhaarBackFile" (click)="submitAadhaar()">Run Scan (OCR) & Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 4: SCAN PAN -->
+      @if (currentStep() === 4) {
+        <div class="step-container flex flex-col gap-4">
+          <div class="step-header">
+            <h2 class="text-xl font-bold text-gray-800">Step 4: PAN Card Verification</h2>
+            <p class="text-xs text-gray-400">Upload your PAN card document. OCR will extract and validate details.</p>
+          </div>
+
+          <div class="flex flex-col items-center gap-4 py-4">
+            @if (panPreview) {
+              <img [src]="panPreview" alt="PAN Preview" class="w-64 h-40 object-cover rounded-xl border shadow-xs" />
+            } @else {
+              <div class="w-64 h-40 bg-gray-50 border border-dashed rounded-xl flex flex-col items-center justify-center text-gray-400">
+                <mat-icon class="scale-125 mb-1">payment</mat-icon>
+                <span class="text-xs">No file chosen</span>
+              </div>
+            }
+
+            <input type="file" #panInput (change)="onFileSelect($event, 'pan')" accept="image/*" class="hidden" />
+            @if (fileErrors['pan']) { <p class="text-xs text-red-600 mt-2" role="alert">{{ fileErrors['pan'] }}</p> }
+            <button mat-stroked-button (click)="panInput.click()">
+              <mat-icon>cloud_upload</mat-icon> Choose PAN Document
+            </button>
+          </div>
+
+          <div class="flex justify-end gap-2 border-t pt-4">
+            <button mat-flat-button color="primary" [disabled]="!panFile" (click)="submitPan()">Run Scan (OCR) & Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 5: SCAN BANK PASSBOOK -->
+      @if (currentStep() === 5) {
+        <div class="step-container flex flex-col gap-4">
+          <div class="step-header">
+            <h2 class="text-xl font-bold text-gray-800">Step 5: Bank Verification</h2>
+            <p class="text-xs text-gray-400">Upload a cancelled cheque or bank passbook page for automated bank details extraction.</p>
+          </div>
+
+          <div class="flex flex-col items-center gap-4 py-4">
+            @if (bankPreview) {
+              <img [src]="bankPreview" alt="Bank Preview" class="w-64 h-40 object-cover rounded-xl border shadow-xs" />
+            } @else {
+              <div class="w-64 h-40 bg-gray-50 border border-dashed rounded-xl flex flex-col items-center justify-center text-gray-400">
+                <mat-icon class="scale-125 mb-1">account_balance</mat-icon>
+                <span class="text-xs">No file chosen</span>
+              </div>
+            }
+
+            <input type="file" #bankInput (change)="onFileSelect($event, 'bank')" accept="image/*" class="hidden" />
+            @if (fileErrors['bank']) { <p class="text-xs text-red-600 mt-2" role="alert">{{ fileErrors['bank'] }}</p> }
+            <button mat-stroked-button (click)="bankInput.click()">
+              <mat-icon>cloud_upload</mat-icon> Choose Passbook / Cheque
+            </button>
+          </div>
+
+          <div class="flex justify-end gap-2 border-t pt-4">
+            <button mat-flat-button color="primary" [disabled]="!bankFile" (click)="submitBank()">Run Scan (OCR) & Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 6: POLICE VERIFICATION -->
+      @if (currentStep() === 6) {
+        <div class="step-container flex flex-col gap-4">
+          <div class="step-header">
+            <h2 class="text-xl font-bold text-gray-800">Step 6: Police Clearance Certificate</h2>
+            <p class="text-xs text-gray-400">Enter Certificate details and upload your Police Verification document.</p>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <mat-form-field appearance="outline" class="w-full text-xs">
+              <mat-label>Certificate Number</mat-label>
+              <input matInput [(ngModel)]="policeCertNo" placeholder="Enter PCC No." />
+            </mat-form-field>
+
+            <div class="grid grid-cols-2 gap-3">
+              <mat-form-field appearance="outline" class="text-xs">
+                <mat-label>Issue Date</mat-label>
+                <input matInput type="date" [(ngModel)]="policeIssueDate" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="text-xs">
+                <mat-label>Expiry Date</mat-label>
+                <input matInput type="date" [(ngModel)]="policeExpiryDate" />
+              </mat-form-field>
+            </div>
+
+            <div class="border border-dashed rounded-2xl p-4 bg-gray-50/50 flex flex-col items-center gap-2">
+              <span class="text-xs font-bold text-gray-600">Police Clearance Certificate File</span>
+              <input type="file" #policeInput (change)="onFileSelect($event, 'police')" accept=".jpg,.jpeg,.png,.pdf" class="hidden" />
+              @if (fileErrors['police']) { <p class="text-xs text-red-600 mt-2" role="alert">{{ fileErrors['police'] }}</p> }
+              <button mat-stroked-button (click)="policeInput.click()">
+                <mat-icon>upload</mat-icon> Choose File (PDF/Image)
+              </button>
+              <span class="text-[10px] text-gray-400" *ngIf="policeFile">Selected: {{ policeFile.name }}</span>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 border-t pt-4">
+            <button mat-flat-button color="primary" [disabled]="!policeFile || !policeCertNo || !policeIssueDate" (click)="submitPolice()">Save & Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 7: EXPERIENCE (OPTIONAL) -->
+      @if (currentStep() === 7) {
+        <div class="step-container flex flex-col gap-4">
+          <div class="step-header">
+            <h2 class="text-xl font-bold text-gray-800">Step 7: Experience Certificates (Optional)</h2>
+            <p class="text-xs text-gray-400">Optionally upload experience letters or certificate documents from past companies.</p>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <mat-form-field appearance="outline" class="w-full text-xs">
+              <mat-label>Company Name</mat-label>
+              <input matInput [(ngModel)]="expCompanyName" placeholder="e.g. Urban Company, Local Agency" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full text-xs">
+              <mat-label>Designation / Role Title</mat-label>
+              <input matInput [(ngModel)]="expTitle" placeholder="e.g. Senior Plumber, Electrician" />
+            </mat-form-field>
+
+            <div class="border border-dashed rounded-2xl p-4 bg-gray-50/50 flex flex-col items-center gap-2">
+              <span class="text-xs font-bold text-gray-600">Experience Letter / Certificate File</span>
+              <input type="file" #expInput (change)="onFileSelect($event, 'exp')" accept=".jpg,.jpeg,.png,.pdf" class="hidden" />
+              @if (fileErrors['exp']) { <p class="text-xs text-red-600 mt-2" role="alert">{{ fileErrors['exp'] }}</p> }
+              <button mat-stroked-button (click)="expInput.click()">
+                <mat-icon>upload</mat-icon> Choose File (PDF/Image)
+              </button>
+              <span class="text-[10px] text-gray-400" *ngIf="expFile">Selected: {{ expFile.name }}</span>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 border-t pt-4">
+            <button mat-stroked-button (click)="currentStep.set(8)">Skip Step</button>
+            <button mat-flat-button color="primary" [disabled]="!expFile" (click)="submitExperience()">Upload & Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 8: MEDICAL FITNESS -->
+      @if (currentStep() === 8) {
+        <div class="step-container flex flex-col gap-4">
+          <div class="step-header">
+            <h2 class="text-xl font-bold text-gray-800">Step 8: Medical Fitness</h2>
+            <p class="text-xs text-gray-400">Declare your medical fitness to perform physically demanding home services.</p>
+          </div>
+
+          <div class="flex flex-col gap-4 p-4 border rounded-2xl bg-gray-50/50">
+            <div class="flex flex-col gap-2">
+              <span class="text-xs font-bold text-gray-700">Are you medically fit to perform home services?</span>
+              <mat-radio-group [(ngModel)]="isMedicallyFit" class="flex gap-4">
+                <mat-radio-button value="YES" color="primary">YES</mat-radio-button>
+                <mat-radio-button value="NO" color="warn">NO</mat-radio-button>
+              </mat-radio-group>
+            </div>
+
+            @if (isMedicallyFit === 'NO') {
+              <div class="text-xs text-red-600 bg-red-50 border border-red-150 p-4 rounded-xl flex items-start gap-2">
+                <mat-icon class="scale-75 text-red-500">warning</mat-icon>
+                <span>Warning: Declaring 'NO' will restrict you from completing onboarding and becoming active.</span>
+              </div>
+            } @else {
+              <div class="border-t pt-3 flex flex-col gap-2">
+                <mat-checkbox [(ngModel)]="acceptedMedicalDeclaration" color="primary" class="text-xs">
+                  I declare that I am physically fit, mentally healthy, and capable of performing home services.
+                </mat-checkbox>
+                
+                <div class="border border-dashed rounded-xl p-3 bg-white flex flex-col items-center gap-2 mt-2">
+                  <span class="text-[10px] font-bold text-gray-500">Medical Fitness Certificate (Optional)</span>
+                  <input type="file" #medicalInput (change)="onFileSelect($event, 'medical')" accept=".jpg,.jpeg,.png,.pdf" class="hidden" />
+                  @if (fileErrors['medical']) { <p class="text-xs text-red-600 mt-2" role="alert">{{ fileErrors['medical'] }}</p> }
+                  <button mat-stroked-button (click)="medicalInput.click()" class="text-xs">Upload Certificate</button>
+                  <span class="text-[10px] text-gray-400" *ngIf="medicalFile">Selected: {{ medicalFile.name }}</span>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="flex justify-end gap-2 border-t pt-4">
+            <button mat-flat-button color="primary" [disabled]="isMedicallyFit === 'NO' || !acceptedMedicalDeclaration" (click)="submitMedical()">Submit Declaration</button>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 9: HEALTH INSURANCE -->
+      @if (currentStep() === 9) {
+        <div class="step-container flex flex-col gap-4">
+          <div class="step-header">
+            <h2 class="text-xl font-bold text-gray-800">Step 9: Medical Insurance Option</h2>
+            <p class="text-xs text-gray-400">Opt-in to purchase corporate group insurance or decline with a liability waiver.</p>
+          </div>
+
+          <div class="flex flex-col gap-4 p-4 border rounded-2xl bg-gray-50/50">
+            <div class="flex flex-col gap-2">
+              <span class="text-xs font-bold text-gray-700">Would you like to purchase corporate group medical insurance?</span>
+              <mat-radio-group [(ngModel)]="wouldPurchaseInsurance" class="flex gap-4">
+                <mat-radio-button value="YES" color="primary">YES (Opt-in)</mat-radio-button>
+                <mat-radio-button value="NO" color="primary">NO (Decline)</mat-radio-button>
+              </mat-radio-group>
+            </div>
+
+            @if (wouldPurchaseInsurance === 'YES') {
+              <div class="p-4 rounded-xl bg-red-50 border border-red-150 flex flex-col gap-2 text-xs">
+                <h4 class="font-bold text-red-800">Plan Summary: corporate Cover</h4>
+                <div>• Coverage: ₹1,00,000 Group Health & Accident cover</div>
+                <div>• Premium: ₹100 / month (deducted from wallet earnings)</div>
+                <div class="text-[10px] text-gray-400 mt-2">Policy setup will be initiated automatically upon approval.</div>
+              </div>
+            } @else {
+              <div class="p-4 rounded-xl bg-red-50 border border-red-150 flex flex-col gap-3 text-xs">
+                <h4 class="font-bold text-red-800">Insurance Liability Waiver</h4>
+                <mat-checkbox [(ngModel)]="acceptedNoInsuranceDeclaration" color="primary">
+                  I understand that by declining corporate group insurance, JustHomes will not be liable for any medical expenses, injury costs, or hospitalization charges incurred during my service partnerships.
+                </mat-checkbox>
+              </div>
+            }
+          </div>
+
+          <div class="flex justify-end gap-2 border-t pt-4">
+            <button mat-flat-button color="primary" [disabled]="wouldPurchaseInsurance === 'NO' && !acceptedNoInsuranceDeclaration" (click)="submitInsurance()">Save Selection</button>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 10: REVIEW DETAILS -->
+      @if (currentStep() === 10) {
+        <div class="step-container flex flex-col gap-4">
+          <div class="step-header">
+            <h2 class="text-xl font-bold text-gray-800">Step 10: Review Scanned Details</h2>
+            <p class="text-xs text-gray-400">Review all extracted information carefully before locking fields for review.</p>
+          </div>
+
+          <div class="flex flex-col gap-3 text-xs">
+            
+            <div class="p-4 bg-gray-50 border rounded-2xl flex flex-col gap-2">
+              <h4 class="font-bold text-gray-800 border-b pb-1.5 mb-1 text-[13px]">Identity Details</h4>
+              <div class="grid grid-cols-2 gap-2">
+                <div><strong>Aadhaar Name:</strong> {{ aadhaarOcrResult()?.FullName }}</div>
+                <div><strong>Aadhaar Number:</strong> {{ aadhaarOcrResult()?.AadhaarNumberMasked }}</div>
+                <div><strong>PAN Name:</strong> {{ panOcrResult()?.Name }}</div>
+                <div><strong>PAN Number:</strong> {{ panOcrResult()?.PanNumber }}</div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-gray-50 border rounded-2xl flex flex-col gap-2">
+              <h4 class="font-bold text-gray-800 border-b pb-1.5 mb-1 text-[13px]">Bank details</h4>
+              <div class="grid grid-cols-2 gap-2">
+                <div><strong>Holder Name:</strong> {{ bankOcrResult()?.AccountHolderName }}</div>
+                <div><strong>Account Number:</strong> {{ bankOcrResult()?.AccountNumber }}</div>
+                <div><strong>Bank Name:</strong> {{ bankOcrResult()?.BankName }}</div>
+                <div><strong>IFSC Code:</strong> {{ bankOcrResult()?.IfscCode }}</div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-gray-50 border rounded-2xl flex flex-col gap-2">
+              <h4 class="font-bold text-gray-800 border-b pb-1.5 mb-1 text-[13px]">Compliance & Verification</h4>
+              <div class="grid grid-cols-2 gap-2">
+                <div><strong>PCC Code:</strong> {{ policeCertNo }}</div>
+                <div><strong>Medical Fit:</strong> {{ isMedicallyFit }}</div>
+                <div><strong>Insurance Option:</strong> {{ wouldPurchaseInsurance }}</div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="flex justify-end gap-2 border-t pt-4">
+            <button mat-flat-button color="primary" (click)="confirmReview()">Confirm Details & Lock</button>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 11: FINAL DECLARATIONS -->
+      @if (currentStep() === 11) {
+        <div class="step-container flex flex-col gap-4">
+          <div class="step-header">
+            <h2 class="text-xl font-bold text-gray-800">Step 11: Declarations & Submit</h2>
+            <p class="text-xs text-gray-400">Accept all agreements to finalize your onboarding submission.</p>
+          </div>
+
+          <div class="flex flex-col gap-4 py-2 text-xs">
+            
+            <div class="p-4 bg-gray-50 border rounded-2xl flex flex-col gap-3">
+              <mat-checkbox [(ngModel)]="acceptedCorrectInfo" color="primary" class="lh-normal">
+                ✔ I confirm all information provided is true and correct.
+              </mat-checkbox>
+              
+              <mat-checkbox [(ngModel)]="acceptedFalseDocumentClause" color="primary" class="lh-normal">
+                ✔ I understand that any false document uploaded may result in immediate and permanent suspension.
+              </mat-checkbox>
+              
+              <mat-checkbox [(ngModel)]="acceptedTemporaryPartnerClause" color="primary" class="lh-normal">
+                ✔ I agree that JustHomes appoints me as a commission-based temporary service partner and not as a permanent employee.
+              </mat-checkbox>
+              
+              <mat-checkbox [(ngModel)]="acceptedCompanyPolicies" color="primary" class="lh-normal">
+                ✔ I agree to follow company policies, service guidelines, and code of conduct.
+              </mat-checkbox>
+            </div>
+
+          </div>
+
+          <div class="flex justify-end gap-2 border-t pt-4">
+            <button mat-flat-button color="primary" [disabled]="!acceptedCorrectInfo || !acceptedFalseDocumentClause || !acceptedTemporaryPartnerClause || !acceptedCompanyPolicies" (click)="submitDeclarations()">Submit Onboarding</button>
+          </div>
+        </div>
+      }
+
+    </div>
+  </div>
+</div>
+

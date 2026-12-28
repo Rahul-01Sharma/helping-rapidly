@@ -1,0 +1,77 @@
+:host { display: block; width: 100%; flex: 0 0 auto; min-width: 0; max-width: 100%; }
+.search-toolbar { display: flex; align-items: center; gap: 16px; width: 100%; flex-wrap: nowrap; --control-height: 42px; position: relative; }
+.search-field {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 280px;
+  max-width: 720px;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 8px 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: var(--card-bg, #fff);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.search-field:focus-within { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+.search-icon { flex: 0 0 20px; width: 20px; height: 20px; font-size: 20px; color: #64748b; }
+.search-field input { box-sizing: border-box; flex: 1; width: 100%; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: #334155; font: inherit; font-size: 15px; line-height: normal; }
+.search-field input::placeholder { color: #64748b; opacity: 1; }
+
+.refresh-btn { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 var(--control-height); width: var(--control-height); height: var(--control-height); margin: 0; padding: 0; border: 1px solid #cbd5e1; border-radius: 12px; background: var(--card-bg, #fff); color: #64748b; cursor: pointer; transition: border-color 160ms ease, color 160ms ease; }
+.refresh-btn mat-icon { width: 24px; height: 24px; font-size: 24px; }
+.refresh-btn:hover:not(:disabled) { border-color: #94a3b8; color: #e11d48; }
+.refresh-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.refresh-btn:disabled { cursor: wait; }
+.refresh-btn.spinning mat-icon { animation: refresh-spin .8s linear infinite; }
+@keyframes refresh-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.status-switch {
+  box-sizing: border-box;
+  display: inline-grid;
+  grid-template-columns: 34px 1fr;
+  grid-template-rows: 12px 18px;
+  align-content: center;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  min-width: 132px;
+  width: max-content;
+  height: var(--control-height);
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #475569;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.status-switch:hover { border-color: #94a3b8; box-shadow: 0 2px 6px rgba(15, 23, 42, .06); }
+.status-switch:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.status-label { grid-column: 1 / -1; font-size: 10px; line-height: 12px; font-weight: 500; color: #64748b; }
+.status-value { min-width: 48px; font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; }
+.status-switch.is-active { background: #f0fdf4; border-color: #bbf7d0; }
+.status-switch.is-active .status-value { color: #15803d; }
+.switch-track { position: relative; width: 34px; height: 18px; flex: 0 0 18px; border-radius: 20px; background: #64748b; box-shadow: inset 0 1px 2px rgba(15, 23, 42, .12); transition: background-color 160ms ease; }
+.switch-thumb { position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); transition: transform 160ms ease; }
+.is-active .switch-track { background: #16a34a; }
+.is-active .switch-thumb { transform: translateX(16px); }
+.clear-search { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: 0 0 32px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #64748b; cursor: pointer; }
+.clear-search mat-icon { width: 18px; height: 18px; font-size: 18px; }
+.clear-search:hover { background: #f1f5f9; color: #334155; }
+.clear-search:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .status-switch, .switch-track, .switch-thumb { transition: none; } }
+/* Phones: the refresh button stays on the same row, right after the search box; filters/status wrap below. */
+@media (max-width: 640px) { .search-toolbar { flex-wrap: wrap; gap: 8px; } .search-field { flex: 1 1 calc(100% - var(--control-height) - 8px); max-width: none; } }
+
+/* Distinguish inactive status without increasing the control's footprint. */
+.status-switch:not(.is-active) { background: #fff1f2; border-color: #fecdd3; }
+.status-switch:not(.is-active):hover { border-color: #fda4af; box-shadow: 0 2px 6px rgba(159, 18, 57, .08); }
+.status-switch:not(.is-active) .status-label { color: #9f1239; }
+.status-switch:not(.is-active) .status-value { color: #be123c; }
+.status-switch:not(.is-active) .switch-track { background: #e11d48; }

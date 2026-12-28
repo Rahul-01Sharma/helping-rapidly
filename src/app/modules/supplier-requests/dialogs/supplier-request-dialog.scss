@@ -1,0 +1,18 @@
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 16px;
+
+  h2 { margin: 0; }
+}
+
+mat-dialog-content { color: #334155; }
+p { margin: 0 0 12px; line-height: 1.6; }
+h3 { font-size: 16px; font-weight: 600; margin: 24px 0 12px; }
+.dialog-actions { padding: 16px 24px; gap: 8px; border-top: 1px solid #e2e8f0; }
+.status { display: inline-block; padding: 2px 10px; border-radius: 16px; font-weight: 600; }
+.pending { color: #92400e; background: #fffbeb; }
+.accepted { color: #166534; background: #f0fdf4; }
+.rejected { color: #991b1b; background: #fef2f2; }
+.request-error { padding: 12px; border-radius: 8px; color: #991b1b; background: #fef2f2; }

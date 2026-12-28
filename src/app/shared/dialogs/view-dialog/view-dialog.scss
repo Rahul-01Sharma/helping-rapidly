@@ -1,0 +1,56 @@
+.view-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.view-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  min-width: min(400px, 100%);
+}
+
+.view-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-label {
+  font-size: 12px;
+  color: #64748B;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.field-value {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:host { display: block; }
+.view-grid { min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.view-field { min-width: 0; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
+.field-value { color: #334155; overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.6; }
+.view-title mat-icon { color: #dc2626; }
+:host-context(.dark) .view-field { background: #292929; border-color: #404040; }
+:host-context(.dark) .field-value { color: #e2e8f0; }
+@media (max-width: 560px) { .view-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.record-summary { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; }
+.record-symbol { width: 100px; height: 100px; flex: 0 0 100px; display: grid; place-items: center; border-radius: 12px; background: var(--preview-soft); color: var(--preview-muted); }
+h3 { margin: 0; font-size: 24px; line-height: 1.3; overflow-wrap: anywhere; }
+h4 { font-size: 14px; margin: 0 0 16px; }
+dl, dd { margin: 0; }
+.view-field { padding: 0; border: 0; background: transparent; }
+.field-label { text-transform: none; letter-spacing: normal; }
+.field-value { color: var(--preview-ink); }
+.record-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.record-metrics > div { padding: 16px; border: 1px solid var(--preview-line); border-radius: 10px; background: var(--preview-soft); }
+.record-metrics dt { color: var(--preview-muted); font-size: 12px; }
+.record-metrics dd { margin-top: 8px; font-size: 22px; font-weight: 650; color: #dc2626; }
+.record-badge { align-self: flex-start; border-radius: 20px; background: var(--preview-soft); padding: 3px 10px; }

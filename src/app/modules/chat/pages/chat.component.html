@@ -1,0 +1,146 @@
+<div class="chat-container">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">
+        <h2>Conversations</h2>
+        <p>Chat with your team in real time</p>
+      </div>
+
+      <!-- Styled mat-select dropdown to start a chat with any employee -->
+      <mat-form-field appearance="outline" class="employee-select-field">
+        <mat-label>Start chat with employee...</mat-label>
+        <mat-select [(value)]="selectedEmployeeId" (selectionChange)="onEmployeeSelect($event.value)">
+          <app-multiselect-tools label="employees" />
+          <mat-option *ngFor="let emp of employees" [value]="emp.userId">
+            <div class="emp-option">
+              <span class="emp-name">{{ emp.name }}</span>
+            </div>
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input 
+          type="text" 
+          [(ngModel)]="searchTerm" 
+          (ngModelChange)="onSearch()" 
+          placeholder="Search active chats..."
+        >
+      </div>
+    </div>
+    
+    <div class="user-list">
+      <!-- Sidebar skeleton loader while loading users -->
+      <div *ngIf="isLoadingUsers" class="users-loader">
+        <div class="skeleton-user-item" *ngFor="let i of [1,2,3,4]">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-info">
+            <div class="skeleton-line wide"></div>
+            <div class="skeleton-line narrow"></div>
+          </div>
+        </div>
+      </div>
+
+      <ng-container *ngIf="!isLoadingUsers">
+        <div *ngIf="users.length === 0" class="empty-user-list">
+          <mat-icon>chat_bubble_outline</mat-icon>
+          <p>No active chats yet</p>
+          <span>Pick an employee above to start a conversation.</span>
+        </div>
+        
+        <div 
+          class="user-item" 
+          *ngFor="let user of users" 
+          [class.active]="user.userId?.toLowerCase() === selectedUserId?.toLowerCase()"
+          (click)="selectUser(user)"
+        >
+          <div class="avatar-container">
+            <div class="avatar-fallback">{{ user.name.charAt(0).toUpperCase() }}</div>
+            <span class="status-indicator" [class.online]="user.isOnline" [class.offline]="!user.isOnline"></span>
+          </div>
+          <div class="user-info">
+            <div class="user-name-row">
+              <h4>{{ user.name }}</h4>
+              <span class="time" *ngIf="user.lastMessageTime">{{ user.lastMessageTime | date:'shortTime' }}</span>
+            </div>
+            <div class="last-message">
+              <p [class.unread]="user.unreadCount > 0">{{ user.lastMessage || 'No messages yet' }}</p>
+              <span class="badge" *ngIf="user.unreadCount > 0">{{ user.unreadCount }}</span>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="chat-area" *ngIf="selectedUserId; else noUserSelected">
+    <div class="chat-header">
+      <div class="header-avatar">
+        <div class="avatar-fallback small">{{ selectedUserName.charAt(0).toUpperCase() }}</div>
+      </div>
+      <div class="header-info">
+        <h3>{{ selectedUserName }}</h3>
+        <span class="active-status" [class.online]="selectedUserIsOnline" [class.offline]="!selectedUserIsOnline">
+          {{ selectedUserIsOnline ? 'Active now' : 'Offline' }}
+        </span>
+      </div>
+    </div>
+    
+    <div class="chat-messages" id="chat-messages">
+      <!-- Spinner while loading messages -->
+      <div *ngIf="isLoadingMessages" class="messages-loader">
+        <div class="messages-spinner">
+          <div class="spinner-ring"></div>
+        </div>
+        <p class="loading-text">Loading messages...</p>
+      </div>
+
+      <ng-container *ngIf="!isLoadingMessages">
+        <div *ngIf="messages.length === 0" class="empty-messages">
+          <mat-icon>chat_bubble_outline</mat-icon>
+          <p>No messages yet</p>
+          <span>Send the first message to start the conversation.</span>
+        </div>
+
+        <div 
+          class="message-group" 
+          *ngFor="let msg of messages"
+          [class.sent]="msg.senderId.toLowerCase() === currentUserId.toLowerCase()"
+          [class.received]="msg.senderId.toLowerCase() !== currentUserId.toLowerCase()"
+        >
+          <div class="message-bubble">
+            <p>{{ msg.message }}</p>
+            <span class="msg-time">{{ msg.createdOn | date:'shortTime' }}</span>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+    
+    <div class="chat-input-area">
+      <input 
+        type="text" 
+        [(ngModel)]="newMessage" 
+        (keyup.enter)="sendMessage()" 
+        placeholder="Type a message..."
+      >
+      <button class="send-btn" (click)="sendMessage()" [disabled]="!newMessage.trim()">
+        <mat-icon>send</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <ng-template #noUserSelected>
+    <div class="no-chat-selected">
+      <div class="content">
+        <div class="icon-circle">
+          <mat-icon>forum</mat-icon>
+        </div>
+        <h3>Select an employee to chat</h3>
+        <p>Choose an employee from the dropdown above or select an existing conversation to start chatting.</p>
+      </div>
+    </div>
+  </ng-template>
+</div>

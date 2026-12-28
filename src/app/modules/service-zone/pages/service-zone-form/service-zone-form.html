@@ -1,0 +1,240 @@
+<div class="page-container">
+  <div class="header-section">
+    <button mat-icon-button (click)="onCancel()" class="back-btn" aria-label="Go back">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="header-copy">
+      <h1 class="page-title">{{ isReadOnly ? 'View' : (isEditMode ? 'Edit' : 'Create') }} Service Zone</h1>
+      <p class="page-subtitle">
+        @if (zoneForm.get('parentServiceZoneId')?.value) {
+          Child zone &middot; draw its boundary on the map
+        } @else {
+          Parent / head zone &middot; map boundary is optional
+        }
+      </p>
+    </div>
+  </div>
+
+  <div class="form-layout" [class.parent-only-layout]="!zoneForm.get('parentServiceZoneId')?.value">
+    <!-- Left Panel: Form Settings -->
+    <div class="settings-panel">
+      <mat-card class="form-card">
+        <mat-card-content class="form-card-content">
+          @if (isReadOnly) { <app-record-overview [heading]="zoneForm.get('name')?.value || 'Service zone'" section="Service zone overview" icon="map" [status]="zoneForm.get('isActive')?.value ? 'Active' : 'Inactive'" [values]="previewValues" [fields]="previewFields" /> } @else {
+          <form [formGroup]="zoneForm" class="zone-form-fields">
+
+            <!-- Section 1: Hierarchy -->
+            <section class="form-section">
+              <header class="section-head">
+                <span class="section-icon"><mat-icon>account_tree</mat-icon></span>
+                <div>
+                  <h2>Zone hierarchy</h2>
+                  <p>Where this zone sits and who owns it</p>
+                </div>
+              </header>
+              <div class="fields-grid">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Parent Service Zone</mat-label>
+                  <mat-select formControlName="parentServiceZoneId">
+                    <app-multiselect-tools label="Parent Service Zone" />
+                    <mat-option [value]="null">No Parent (Root/Parent Zone)</mat-option>
+                    @for (p of parentZones(); track p.id) {
+                      <mat-option [value]="p.id">{{ p.name }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-hint>
+                    @if (zoneForm.get('parentServiceZoneId')?.value) {
+                      Child zone &ndash; map coordinates required
+                    } @else {
+                      Parent zone &ndash; map coordinates optional
+                    }
+                  </mat-hint>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Owning Cluster</mat-label>
+                  <mat-select formControlName="owningClusterId">
+                    <app-multiselect-tools label="Owning Cluster" />
+                    <mat-option [value]="null">Unassigned</mat-option>
+                    @for (cluster of clusters(); track cluster.id) {
+                      <mat-option [value]="cluster.id">{{ cluster.name }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-hint>Only active leaf sub-clusters can own service zones</mat-hint>
+                </mat-form-field>
+              </div>
+            </section>
+
+            <!-- Section 2: Details -->
+            <section class="form-section">
+              <header class="section-head">
+                <span class="section-icon"><mat-icon>badge</mat-icon></span>
+                <div>
+                  <h2>Zone details</h2>
+                  <p>Name, code and classification</p>
+                </div>
+              </header>
+              <div class="fields-grid">
+                <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
+                  <mat-label>
+                    @if (zoneForm.get('parentServiceZoneId')?.value) {
+                      Child Zone Name
+                    } @else {
+                      Parent Zone Name (Root/Head Zone)
+                    }
+                  </mat-label>
+                  <input matInput formControlName="name" [placeholder]="zoneForm.get('parentServiceZoneId')?.value ? 'e.g. Dwarka Sector 12' : 'e.g. Delhi NCR'" />
+                  <mat-error>Name is required</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Code</mat-label>
+                  <input matInput formControlName="code" placeholder="e.g. DL-SOU" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Slug (Auto-generated)</mat-label>
+                  <input matInput formControlName="slug" />
+                </mat-form-field>
+
+                <!-- Parent-only field -->
+                @if (!zoneForm.get('parentServiceZoneId')?.value) {
+                  <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
+                    <mat-label>Zone Type</mat-label>
+                    <mat-select formControlName="zoneType">
+                      <app-multiselect-tools label="Zone Type" />
+                      @for (t of zoneTypes; track t.value) {
+                        @if (t.value !== 6) {
+                          <mat-option [value]="t.value">{{ t.label }}</mat-option>
+                        }
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                }
+              </div>
+            </section>
+
+            <!-- Section 3: Availability -->
+            <section class="form-section">
+              <header class="section-head">
+                <span class="section-icon"><mat-icon>tune</mat-icon></span>
+                <div>
+                  <h2>Availability</h2>
+                  <p>Control bookings and visibility</p>
+                </div>
+              </header>
+              <div class="toggle-grid">
+                <div class="toggle-tile">
+                  <div class="toggle-copy">
+                    <strong>Serviceable</strong>
+                    <span>Customers can book services here</span>
+                  </div>
+                  <mat-slide-toggle formControlName="isServiceable" aria-label="Is Serviceable"></mat-slide-toggle>
+                </div>
+                <div class="toggle-tile">
+                  <div class="toggle-copy">
+                    <strong>Active</strong>
+                    <span>Zone is visible across the system</span>
+                  </div>
+                  <mat-slide-toggle formControlName="isActive" aria-label="Is Active"></mat-slide-toggle>
+                </div>
+              </div>
+            </section>
+
+            <!-- Info-only Geographic Center Box -->
+            <div class="center-coords-box" *ngIf="zoneForm.get('parentServiceZoneId')?.value && zoneForm.get('centerLatitude')?.value">
+              <mat-icon>my_location</mat-icon>
+              <div>
+                <h4>Geographic center</h4>
+                <p>Latitude: <code>{{ zoneForm.get('centerLatitude')?.value | number:'1.4-4' }}</code>
+                   &nbsp;Longitude: <code>{{ zoneForm.get('centerLongitude')?.value | number:'1.4-4' }}</code></p>
+              </div>
+            </div>
+          </form> }
+        </mat-card-content>
+
+        @if (!isReadOnly) {
+          <div class="form-footer">
+            <button mat-button type="button" (click)="onCancel()" [disabled]="isLoading()">Cancel</button>
+            <button mat-flat-button color="primary" type="button" [disabled]="zoneForm.invalid || isLoading()" (click)="onSave()">
+              <mat-icon>save</mat-icon> Save Zone
+            </button>
+          </div>
+        }
+      </mat-card>
+    </div>
+
+    <!-- Right Panel: Google Map Designer -->
+    <div class="map-panel" [style.display]="zoneForm.get('parentServiceZoneId')?.value ? 'block' : 'none'">
+      <mat-card class="map-card">
+        <div class="map-header">
+          <div class="search-box">
+            <input type="text" #search class="map-search-input" placeholder="Search area, e.g. Kanpur Central — creates a 10 km zone" [disabled]="isReadOnly" />
+            <mat-icon class="search-icon" role="button" aria-label="Search location" (click)="!isReadOnly && searchTypedLocation()">search</mat-icon>
+          </div>
+          
+          <div class="map-tools" *ngIf="!isReadOnly && zoneForm.get('parentServiceZoneId')?.value">
+            <button mat-stroked-button (click)="startDrawing()" title="Draw boundary polygon">
+              <mat-icon>draw</mat-icon> Draw Shape
+            </button>
+            <button mat-stroked-button (click)="undoLastPoint()" title="Undo last point">
+              <mat-icon>undo</mat-icon> Undo Point
+            </button>
+            <button mat-stroked-button color="warn" (click)="clearPolygon()" title="Clear boundary">
+              <mat-icon>delete</mat-icon> Clear Map
+            </button>
+          </div>
+        </div>
+
+        @if (boundaryHint() && !isReadOnly) {
+          <div class="boundary-hint">
+            <mat-icon>radar</mat-icon>
+            <span>{{ boundaryHint() }}</span>
+          </div>
+        }
+
+        <div class="map-wrapper">
+          <div #map class="google-map-container"></div>
+          <div class="loading-overlay" *ngIf="isLoading()">
+            <div class="spinner"></div>
+          </div>
+        </div>
+
+        <!-- Vertices Coordinate List Table -->
+        @if (zoneForm.get('parentServiceZoneId')?.value && polygonCoordinates().length > 0) {
+          <div class="vertices-section">
+            <div class="vertices-header">
+              <h3>Boundary Vertices ({{ polygonCoordinates().length }} points)</h3>
+            </div>
+            <div class="table-container">
+              <table class="vertices-table">
+                <thead>
+                  <tr>
+                    <th>Seq</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                    <th *ngIf="!isReadOnly">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (c of polygonCoordinates(); track c.sequenceNo; let idx = $index) {
+                    <tr>
+                      <td><span class="seq-badge">{{ c.sequenceNo }}</span></td>
+                      <td><code>{{ c.latitude }}</code></td>
+                      <td><code>{{ c.longitude }}</code></td>
+                      <td *ngIf="!isReadOnly">
+                        <button mat-icon-button color="warn" (click)="deleteVertex(idx)" title="Remove point">
+                          <mat-icon>delete_forever</mat-icon>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      </mat-card>
+    </div>
+  </div>
+</div>

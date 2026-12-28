@@ -1,0 +1,209 @@
+<h2 mat-dialog-title>
+  {{ data.isViewMode ? 'Conversation Details' : 'Edit Conversation' }}
+</h2>
+<mat-dialog-content>
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading details...</p>
+    </div>
+  } @else if (sessionDetails()) {
+    
+    @if (data.isViewMode) {
+      <mat-tab-group>
+        <mat-tab label="Overview">
+          <div class="details-grid">
+            <div class="detail-item">
+              <label>Customer Name</label>
+              <div class="value">{{ sessionDetails().customerFirstName }} {{ sessionDetails().customerLastName }}</div>
+            </div>
+            <div class="detail-item">
+              <label>Phone / Email</label>
+              <div class="value">{{ sessionDetails().customerPhone || 'N/A' }} / {{ sessionDetails().customerEmail || 'N/A' }}</div>
+            </div>
+            <div class="detail-item">
+              <label>Topic / Intent</label>
+              <div class="value">{{ sessionDetails().currentState || 'N/A' }}</div>
+            </div>
+            <div class="detail-item">
+              <label>Status</label>
+              <div class="value">
+                <span class="status-badge" [style.background-color]="getStatusColor(sessionDetails().status)">
+                  {{ getStatusText(sessionDetails().status) }}
+                </span>
+              </div>
+            </div>
+            <div class="detail-item">
+              <label>Priority</label>
+              <div class="value">{{ sessionDetails().priority || 'N/A' }}</div>
+            </div>
+            <div class="detail-item">
+              <label>Department</label>
+              <div class="value">{{ sessionDetails().department || 'N/A' }}</div>
+            </div>
+            <div class="detail-item">
+              <label>Assigned Employee</label>
+              <div class="value">{{ sessionDetails().assignedEmployeeName || 'Unassigned' }}</div>
+            </div>
+            <div class="detail-item">
+              <label>Tags</label>
+              <div class="value">{{ sessionDetails().tags || 'None' }}</div>
+            </div>
+          </div>
+          
+          <div class="section-title">Resolution & Feedback</div>
+          <div class="details-grid">
+            <div class="detail-item">
+              <label>AI Handled</label>
+              <div class="value">{{ sessionDetails().isAiHandled ? 'Yes' : 'No' }}</div>
+            </div>
+            <div class="detail-item">
+              <label>Auto Resolved</label>
+              <div class="value">{{ sessionDetails().isAutoResolved ? 'Yes' : 'No' }}</div>
+            </div>
+            <div class="detail-item">
+              <label>Escalated</label>
+              <div class="value">{{ sessionDetails().isEscalated ? 'Yes' : 'No' }}</div>
+            </div>
+            <div class="detail-item">
+              <label>Escalation Reason</label>
+              <div class="value">{{ sessionDetails().escalationReason || 'N/A' }}</div>
+            </div>
+            <div class="detail-item">
+              <label>Rating</label>
+              <div class="value">{{ sessionDetails().rating ? sessionDetails().rating + '/5' : 'No rating' }}</div>
+            </div>
+            <div class="detail-item">
+              <label>Feedback</label>
+              <div class="value">{{ sessionDetails().feedback || 'No feedback submitted' }}</div>
+            </div>
+          </div>
+        </mat-tab>
+        
+        <mat-tab label="Transcript">
+          <div class="transcript-container">
+            @for (msg of sessionDetails().messages; track msg.id) {
+              <div class="chat-bubble-wrapper" [class.is-user]="msg.sender.toLowerCase() === 'user'">
+                <div class="chat-bubble" [class.user-bubble]="msg.sender.toLowerCase() === 'user'" [class.bot-bubble]="msg.sender.toLowerCase() !== 'user'">
+                  <div class="sender-name">{{ msg.sender.toLowerCase() === 'user' ? 'Customer' : 'AI Assistant' }}</div>
+                  <div class="message-text">{{ msg.text }}</div>
+                  <div class="timestamp">{{ msg.createdAt | date:'shortTime' }}</div>
+                </div>
+              </div>
+            }
+            @if (sessionDetails().messages.length === 0) {
+              <div class="empty-state">No messages in this session.</div>
+            }
+          </div>
+        </mat-tab>
+
+                <mat-tab label="Links">
+          <div class="details-grid">
+            <div class="detail-item">
+              <label>Linked Booking</label>
+              <div class="value">
+                @if (sessionDetails().linkedBookingId) {
+                  <a [routerLink]="['/bookings']" [queryParams]="{ search: sessionDetails().linkedBookingId }" (click)="close()" style="color: var(--rh-primary); font-weight: 500; text-decoration: none;">View Booking #{{ sessionDetails().linkedBookingId.substring(0,8) }}...</a>
+                } @else {
+                  No linked booking
+                }
+              </div>
+            </div>
+            <div class="detail-item">
+              <label>Linked Ticket</label>
+              <div class="value">
+                @if (sessionDetails().linkedTicketId) {
+                  <a [routerLink]="['/support-tickets']" [queryParams]="{ search: sessionDetails().linkedTicketId }" (click)="close()" style="color: var(--rh-primary); font-weight: 500; text-decoration: none;">View Ticket #{{ sessionDetails().linkedTicketId.substring(0,8) }}...</a>
+                } @else {
+                  No linked ticket
+                }
+              </div>
+            </div>
+            <div class="detail-item">
+              <label>Linked Complaint</label>
+              <div class="value">
+                @if (sessionDetails().linkedComplaintId) {
+                  <a [routerLink]="['/complaints']" [queryParams]="{ search: sessionDetails().linkedComplaintId }" (click)="close()" style="color: var(--rh-primary); font-weight: 500; text-decoration: none;">View Complaint #{{ sessionDetails().linkedComplaintId.substring(0,8) }}...</a>
+                } @else {
+                  No linked complaint
+                }
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+        
+        <mat-tab label="Internal Notes">
+          <div class="internal-notes-box">
+            {{ sessionDetails().internalNotes || 'No internal notes added.' }}
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    } @else {
+      <!-- EDIT MODE -->
+      <form [formGroup]="editForm" class="edit-form">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <app-multiselect-tools label="Status" />
+            <mat-option [value]="5">New</mat-option>
+            <mat-option [value]="1">Active</mat-option>
+            <mat-option [value]="6">In Progress</mat-option>
+            <mat-option [value]="7">Waiting for Customer</mat-option>
+            <mat-option [value]="3">Escalated</mat-option>
+            <mat-option [value]="2">Resolved</mat-option>
+            <mat-option [value]="4">Abandoned</mat-option>
+            <mat-option [value]="8">Closed</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Priority</mat-label>
+            <mat-select formControlName="priority">
+              <app-multiselect-tools label="Priority" />
+              <mat-option value="">None</mat-option>
+              <mat-option value="Low">Low</mat-option>
+              <mat-option value="Medium">Medium</mat-option>
+              <mat-option value="High">High</mat-option>
+              <mat-option value="Urgent">Urgent</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Department</mat-label>
+            <mat-select formControlName="department">
+              <app-multiselect-tools label="Department" />
+              <mat-option value="">Unassigned</mat-option>
+              <mat-option value="General Support">General Support</mat-option>
+              <mat-option value="Technical Support">Technical Support</mat-option>
+              <mat-option value="Billing">Billing</mat-option>
+              <mat-option value="Escalations">Escalations</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Tags (Comma separated)</mat-label>
+          <input matInput formControlName="tags" placeholder="e.g. VIP, Refund requested" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Escalation Reason</mat-label>
+          <input matInput formControlName="escalationReason" placeholder="Why was this escalated?" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="notes-field">
+          <mat-label>Internal Notes</mat-label>
+          <textarea matInput formControlName="internalNotes" rows="4" placeholder="Staff eyes only..."></textarea>
+        </mat-form-field>
+      </form>
+    }
+    
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">{{ data.isViewMode ? 'Close' : 'Cancel' }}</button>
+  @if (!data.isViewMode) {
+    <button mat-flat-button color="primary" [disabled]="editForm.invalid || isLoading()" (click)="save()">Save Changes</button>
+  }
+</mat-dialog-actions>
+

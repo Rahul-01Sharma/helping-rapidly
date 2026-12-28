@@ -1,0 +1,85 @@
+<div class="page-container">
+  <app-page-header
+    title="Service Categories"
+    [showAddButton]="true"
+    addButtonText="Add New"
+    (addButtonClick)="onAddNew()"
+  >
+  <div actions class="module-actions">
+    <button
+      mat-stroked-button
+      color="primary"
+      (click)="onExportExcel()"
+      [disabled]="isExportingExcel()"
+    >
+      @if (isExportingExcel()) {
+        <mat-icon class="spin">autorenew</mat-icon>
+      } @else {
+        <mat-icon>grid_on</mat-icon>
+      }
+      Export Excel
+    </button>
+
+    <button
+      mat-stroked-button
+      color="primary"
+      (click)="onExportPdf()"
+      [disabled]="isExportingPdf()"
+    >
+      @if (isExportingPdf()) {
+        <mat-icon class="spin">autorenew</mat-icon>
+      } @else {
+        <mat-icon>picture_as_pdf</mat-icon>
+      }
+      Export PDF
+    </button>
+  </div>
+  </app-page-header>
+
+  <div class="stats-grid">
+    @for (stat of statCards; track stat.title) {
+      <div
+        class="clickable-card"
+        (click)="onStatCardClick(stat.title)"
+        [class.active]="activeCard() === stat.title"
+      >
+        <app-stat-card [title]="stat.title" [value]="stat.value" [icon]="stat.icon" [change]="stat.change" [color]="stat.color" />
+      </div>
+    }
+  </div>
+
+  <div class="page-toolbar" style="margin-top: 1rem; margin-bottom: 1rem;">
+    <app-filter-panel [hasExternalFilters]="hasExternalFilters()" 
+    [config]="filterConfig" 
+    [activeFilters]="activeFilters()" 
+    (apply)="onApplyFilters($event)" 
+    (reset)="onResetFilters()" 
+    class="mb-6 mt-8 block" />
+      <app-search-bar [filterConfig]="filterConfig" [activeFilters]="activeFilters()" (filtersChange)="onApplyFilters($event)" (searchChange)="onSearch($event)" placeholder="Search categories..." />
+  </div>
+
+  <mat-card class="table-card">
+    <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)"
+      [data]="data()"
+      [columns]="columns"
+      [totalItems]="totalCount()"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageNumber() - 1"
+      [isLoading]="isLoading()"
+      (pageChange)="onPageChange($event)"
+      (editItem)="onEdit($event)"
+      (deleteItem)="onDelete($event)"
+      (viewItem)="onView($event)"
+    >
+    </app-data-table>
+  </mat-card>
+
+  @if (isCardLoading()) {
+    <div class="page-loader-overlay">
+      <div class="spinner"></div>
+    </div>
+  }
+</div>

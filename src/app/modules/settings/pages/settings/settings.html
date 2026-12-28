@@ -1,0 +1,361 @@
+<div class="page-container settings-page fixed-content-page">
+  <app-page-header title="Settings" subtitle="Taxes, fees and platform-wide business rules" />
+
+  @if (!canEdit) {
+    <div class="notice notice-info">
+      <mat-icon>lock</mat-icon>
+      <span>You can view these settings. Changing them needs the <strong>Config Manage</strong> permission.</span>
+    </div>
+  }
+
+  @if (loadError()) {
+    <div class="notice notice-error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ loadError() }} Use the refresh button to try again.</span>
+    </div>
+  }
+
+  @if (canEdit && invalidFields().length > 0 && changes().length === 0) {
+    <div class="notice notice-error">
+      <mat-icon>warning_amber</mat-icon>
+      <span>
+        {{ invalidFields().length }} saved {{ invalidFields().length === 1 ? 'value is' : 'values are' }} outside the allowed range:
+        <strong>{{ invalidFields()[0].label }}</strong>. Fix {{ invalidFields().length === 1 ? 'it' : 'them' }} and save.
+      </span>
+      <button mat-stroked-button type="button" (click)="selectSection(invalidFields()[0].section)">Go to field</button>
+    </div>
+  }
+
+  <div class="settings-layout">
+    <!-- Section navigation -->
+    <nav class="settings-tabs" role="tablist" aria-label="Settings sections">
+      @for (section of sections; track section.id) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.active]="activeSection() === section.id"
+          [attr.aria-selected]="activeSection() === section.id"
+          [matTooltip]="section.description"
+          matTooltipPosition="below"
+          (click)="selectSection(section.id)"
+        >
+          <mat-icon>{{ section.icon }}</mat-icon>
+          <span>{{ section.label }}</span>
+          @if (section.phase) {
+            <span class="soon-badge">{{ section.phase }}</span>
+          }
+          @if (invalidSections().has(section.id)) {
+            <span class="error-dot" aria-label="Has a value that needs fixing"></span>
+          }
+        </button>
+      }
+    </nav>
+
+    <!-- Section content -->
+    <section class="settings-content" tabindex="0" aria-label="Settings content">
+      @if (isLoading()) {
+        <div class="panel">
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-line"></div>
+          @for (i of [1, 2, 3]; track i) {
+            <div class="skeleton skeleton-row"></div>
+          }
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="save()">
+          @switch (activeSection()) {
+            <!-- ============ TAX & FEES ============ -->
+            @case ('tax') {
+              <header class="section-head">
+                <h2>Tax &amp; Fees</h2>
+                <p>Commission, GST and payout rules used when a job's earnings are calculated.</p>
+              </header>
+
+              <div class="split">
+                <div class="panel">
+                  <h3 class="panel-title">Rates</h3>
+                  @for (f of taxFields; track f.key) {
+                    <ng-container *ngTemplateOutlet="fieldRow; context: { $implicit: f }" />
+                  }
+                </div>
+
+                <aside class="panel preview-panel">
+                  <div class="preview-head">
+                    <h3 class="panel-title">Earnings preview</h3>
+                    <span class="live-pill"><span class="dot"></span>Live</span>
+                  </div>
+
+                  <label class="sample-input">
+                    <span>Job amount</span>
+                    <span class="sample-field">
+                      <span class="currency">₹</span>
+                      <input
+                        type="number"
+                        min="0"
+                        [value]="sampleAmount()"
+                        (input)="sampleAmount.set(+$any($event.target).value)"
+                        aria-label="Sample job amount"
+                      />
+                    </span>
+                  </label>
+
+                  <div class="share-bar" role="img" [attr.aria-label]="'Worker receives ' + (preview().workerShare | number: '1.0-1') + '%'">
+                    <span class="seg seg-worker" [style.flex-grow]="preview().worker"></span>
+                    <span class="seg seg-fee" [style.flex-grow]="preview().fee"></span>
+                    <span class="seg seg-gst" [style.flex-grow]="preview().gst"></span>
+                  </div>
+
+                  <dl class="breakdown">
+                    <div class="row">
+                      <dt>Job amount</dt>
+                      <dd>₹{{ preview().gross | number: '1.2-2' }}</dd>
+                    </div>
+                    <div class="row">
+                      <dt><span class="swatch seg-fee"></span>Platform fee ({{ preview().feePct }}%)</dt>
+                      <dd>− ₹{{ preview().fee | number: '1.2-2' }}</dd>
+                    </div>
+                    <div class="row">
+                      <dt><span class="swatch seg-gst"></span>GST on fee ({{ preview().gstPct }}%)</dt>
+                      <dd>− ₹{{ preview().gst | number: '1.2-2' }}</dd>
+                    </div>
+                    <div class="row total">
+                      <dt><span class="swatch seg-worker"></span>Worker receives</dt>
+                      <dd>₹{{ preview().worker | number: '1.2-2' }}</dd>
+                    </div>
+                  </dl>
+
+                  <p class="preview-note">
+                    <mat-icon>info</mat-icon>
+                    Platform keeps ₹{{ preview().platform | number: '1.2-2' }} (fee + GST). Worker keeps
+                    {{ preview().workerShare | number: '1.0-1' }}% of the job.
+                  </p>
+                </aside>
+              </div>
+            }
+
+            <!-- ============ BOOKING RULES ============ -->
+            @case ('booking') {
+              <header class="section-head">
+                <h2>Booking Rules</h2>
+                <p>Cancellation, no-show and response-time rules applied to every booking.</p>
+              </header>
+
+              <div class="split">
+                <div class="stack">
+                  <div class="panel">
+                    <h3 class="panel-title">Customer cancellation</h3>
+                    @for (f of cancellationFields; track f.key) {
+                      <ng-container *ngTemplateOutlet="fieldRow; context: { $implicit: f }" />
+                    }
+                  </div>
+                  <div class="panel">
+                    <h3 class="panel-title">Worker timing</h3>
+                    @for (f of workerFields; track f.key) {
+                      <ng-container *ngTemplateOutlet="fieldRow; context: { $implicit: f }" />
+                    }
+                  </div>
+                </div>
+
+                <aside class="panel preview-panel">
+                  <div class="preview-head">
+                    <h3 class="panel-title">How it works</h3>
+                    <span class="live-pill"><span class="dot"></span>Live</span>
+                  </div>
+                  <ol class="timeline">
+                    <li>
+                      <span class="t-icon ok"><mat-icon>check</mat-icon></span>
+                      <div>
+                        <strong>First {{ policyPreview().freeMinutes }} min after booking</strong>
+                        <p>Customer can cancel for free.</p>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="t-icon warn"><mat-icon>schedule</mat-icon></span>
+                      <div>
+                        <strong>After that</strong>
+                        <p>Cancelling costs {{ policyPreview().latePenalty }}% of the booking.</p>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="t-icon info"><mat-icon>directions_run</mat-icon></span>
+                      <div>
+                        <strong>Worker arrives</strong>
+                        <p>Waits up to {{ policyPreview().graceMinutes }} min for the customer.</p>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="t-icon danger"><mat-icon>person_off</mat-icon></span>
+                      <div>
+                        <strong>Customer not available</strong>
+                        <p>No-show penalty of {{ policyPreview().noShowPenalty }}%.</p>
+                      </div>
+                    </li>
+                  </ol>
+                  <p class="preview-note">
+                    <mat-icon>timer</mat-icon>
+                    Each job offer stays open for {{ policyPreview().offerMinutes }} min before it moves to the next worker.
+                  </p>
+                </aside>
+              </div>
+            }
+
+            <!-- ============ COMING SOON ============ -->
+            @case ('events') {
+              <ng-container
+                *ngTemplateOutlet="comingSoon; context: {
+                  icon: 'flood',
+                  title: 'Events & Disasters',
+                  text: 'Respond to floods, curfews or festivals per service zone — without a code deploy.',
+                  items: ['Suspend bookings in affected zones', 'Allow emergency services only', 'Surge pricing with a capped multiplier', 'Auto start / end with customer & worker alerts']
+                }"
+              />
+            }
+            @case ('pricing') {
+              <ng-container
+                *ngTemplateOutlet="comingSoon; context: {
+                  icon: 'price_change',
+                  title: 'Pricing Rules',
+                  text: 'Global surcharges with zone-level overrides, shown as separate lines on the bill.',
+                  items: ['Night charge with a time window', 'Emergency and weekend / holiday charges', 'Minimum order amount', 'Price simulator for any zone and time']
+                }"
+              />
+            }
+
+            <!-- ============ HISTORY ============ -->
+            @case ('history') {
+              <header class="section-head with-action">
+                <div>
+                  <h2>Change History</h2>
+                  <p>Every saved change, with who made it and the before / after values.</p>
+                </div>
+                <button mat-stroked-button type="button" (click)="loadHistory()" [disabled]="isHistoryLoading()">
+                  <mat-icon>refresh</mat-icon> Refresh
+                </button>
+              </header>
+
+              <div class="panel">
+                @if (isHistoryLoading()) {
+                  <div class="center"><mat-spinner diameter="32" /></div>
+                } @else if (history().length === 0) {
+                  <div class="empty">
+                    <mat-icon>history</mat-icon>
+                    <h3>No changes yet</h3>
+                    <p>Changes saved from this page will appear here.</p>
+                  </div>
+                } @else {
+                  <ul class="history">
+                    @for (entry of history(); track entry.id) {
+                      <li>
+                        <div class="h-meta">
+                          <span class="avatar">{{ (entry.userName || '?')[0] }}</span>
+                          <div>
+                            <strong>{{ entry.userName }}</strong>
+                            <span>{{ entry.dateTime | date: 'd MMM y, h:mm a' }}</span>
+                          </div>
+                          <span class="h-type">{{ entry.type }}</span>
+                        </div>
+                        <div class="h-changes">
+                          @for (c of historyChanges(entry); track c.label) {
+                            <span class="change-chip">
+                              {{ c.label }}: <s>{{ c.from }}</s> <mat-icon>arrow_forward</mat-icon> <b>{{ c.to }}</b>
+                            </span>
+                          } @empty {
+                            <span class="muted">Saved with no value changes.</span>
+                          }
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
+          }
+        </form>
+      }
+    </section>
+  </div>
+
+  <!-- Sticky save bar -->
+  @if (canEdit && (changes().length > 0 || invalidFields().length > 0)) {
+    <div class="save-bar" role="region" aria-label="Unsaved changes">
+      <div class="save-info">
+        <span class="save-icon"><mat-icon>edit_note</mat-icon></span>
+        <div class="save-text">
+          <strong>{{ changes().length }} unsaved {{ changes().length === 1 ? 'change' : 'changes' }}</strong>
+          @if (invalidFields().length > 0) {
+            <span class="save-warning">
+              <mat-icon>error_outline</mat-icon>
+              {{ invalidFields().length }} {{ invalidFields().length === 1 ? 'value needs' : 'values need' }} fixing:
+              {{ invalidFields()[0].label }}
+            </span>
+          }
+          <span class="save-list">
+            @for (c of changes(); track c.label) {
+              <span class="change-chip">{{ c.label }}: <s>{{ c.from }}</s> <mat-icon>arrow_forward</mat-icon> <b>{{ c.to }}</b></span>
+            }
+          </span>
+        </div>
+      </div>
+      <div class="save-actions">
+        <button mat-stroked-button type="button" (click)="discard()" [disabled]="isSaving()">Discard</button>
+        <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="isSaving()">
+          @if (isSaving()) {
+            <mat-spinner diameter="18" />
+          } @else {
+            <mat-icon>save</mat-icon>
+          }
+          Save changes
+        </button>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- One editable setting -->
+<ng-template #fieldRow let-f>
+  <div class="field-row" [formGroup]="form">
+    <span class="field-icon"><mat-icon>{{ f.icon }}</mat-icon></span>
+    <div class="field-text">
+      <label [for]="'setting-' + f.key">{{ f.label }}</label>
+      <p>{{ f.hint }}</p>
+    </div>
+    <div class="field-input">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        @if (f.unit === '₹') {
+          <span matTextPrefix class="unit">₹&nbsp;</span>
+        }
+        <input
+          matInput
+          type="number"
+          [id]="'setting-' + f.key"
+          [formControlName]="f.key"
+          [min]="f.min"
+          [max]="f.max"
+          [step]="f.step"
+        />
+        @if (f.unit !== '₹') {
+          <span matTextSuffix class="unit">{{ f.unit }}</span>
+        }
+        @if (fieldError(f.key)) {
+          <mat-error>{{ fieldError(f.key) }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Placeholder for sections in a later phase -->
+<ng-template #comingSoon let-icon="icon" let-title="title" let-text="text" let-items="items">
+  <div class="panel soon-panel">
+    <span class="soon-icon"><mat-icon>{{ icon }}</mat-icon></span>
+    <span class="soon-badge lg">Next phase</span>
+    <h2>{{ title }}</h2>
+    <p>{{ text }}</p>
+    <ul>
+      @for (item of items; track item) {
+        <li><mat-icon>check_circle</mat-icon>{{ item }}</li>
+      }
+    </ul>
+  </div>
+</ng-template>

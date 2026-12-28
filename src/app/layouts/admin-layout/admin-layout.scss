@@ -1,0 +1,79 @@
+@use '../../themes/variables' as *;
+
+// Desktop layout starts at exactly 1024px; everything below uses the off-canvas sidebar.
+$rh-mobile-max: $rh-breakpoint-lg - 0.02;
+
+.admin-layout {
+  display: block;
+  height: 100dvh;
+  overflow: hidden;
+  width: 100%;
+  overflow-x: clip;
+  transition: all $rh-transition-normal;
+}
+
+.main-content {
+  margin-left: $rh-sidebar-width;
+  width: calc(100% - #{$rh-sidebar-width});
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  transition: margin-left $rh-transition-normal;
+  background: #f4f6f8;
+
+  .dark & {
+    background-color: $rh-dark-background;
+  }
+}
+
+.sidebar-collapsed .main-content {
+  margin-left: $rh-sidebar-collapsed-width;
+  width: calc(100% - #{$rh-sidebar-collapsed-width});
+}
+
+.content-area {
+  flex: 1;
+  min-height: 0;
+  padding: 16px clamp(12px, 2vw, 20px);
+  overflow-y: auto;
+  min-width: 0;
+  max-width: 100%;
+  overscroll-behavior-y: contain;
+
+  @media (max-width: $rh-mobile-max) {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+.nav-backdrop {
+  display: none;
+}
+
+@media (max-width: $rh-mobile-max) {
+  // `.sidebar-collapsed` is a persisted *desktop* preference; it must not shift the content on small screens.
+  .main-content,
+  .sidebar-collapsed .main-content {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 999; // just below the sidebar (1000)
+    background: rgba(15, 23, 42, 0.55);
+    animation: nav-backdrop-in 200ms ease;
+  }
+}
+
+@keyframes nav-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-backdrop { animation: none; }
+}

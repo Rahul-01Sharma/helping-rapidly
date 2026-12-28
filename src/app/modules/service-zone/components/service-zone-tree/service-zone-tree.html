@@ -1,0 +1,108 @@
+<div class="tree-card">
+  <!-- Toolbar -->
+  <div class="tree-toolbar">
+    <div class="tree-summary">
+      <mat-icon>account_tree</mat-icon>
+      <div>
+        <h3>Zone Structure</h3>
+        <p>{{ totals().parents }} parent zones · {{ totals().total }} zones in total · {{ totals().active }} active</p>
+      </div>
+    </div>
+
+    <div class="tree-actions">
+      <div class="search">
+        <mat-icon>search</mat-icon>
+        <input type="text" placeholder="Search zone or code" [value]="search()"
+          (input)="search.set($any($event.target).value)" />
+        @if (search()) {
+          <button type="button" (click)="search.set('')" aria-label="Clear search"><mat-icon>close</mat-icon></button>
+        }
+      </div>
+      <button mat-stroked-button type="button" class="toggle-all" (click)="toggleAll()" [disabled]="!!search()">
+        <mat-icon>{{ allExpanded() ? 'unfold_less' : 'unfold_more' }}</mat-icon>
+        {{ allExpanded() ? 'Collapse all' : 'Expand all' }}
+      </button>
+      <button mat-icon-button type="button" (click)="load()" matTooltip="Refresh" aria-label="Refresh">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Column header -->
+  <div class="tree-head">
+    <span>Zone</span>
+    <span class="col-type">Type</span>
+    <span class="col-status">Status</span>
+    <span class="col-actions">Actions</span>
+  </div>
+
+  <!-- Rows -->
+  <div class="tree-body" role="tree" tabindex="0" aria-label="Service zone structure">
+    @if (isLoading()) {
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="tree-row skeleton" [style.padding-left.px]="16 + (i % 2) * 28">
+          <span class="bar"></span>
+        </div>
+      }
+    } @else if (loadError()) {
+      <div class="state">
+        <mat-icon>cloud_off</mat-icon>
+        <p>Couldn't load the zone structure.</p>
+        <p>Use the refresh button to try again.</p>
+      </div>
+    } @else {
+      @for (row of rows(); track row.node.id) {
+        <div class="tree-row" role="treeitem"
+          [class.parent]="row.depth === 0"
+          [class.inactive]="!row.node.isActive"
+          [attr.aria-expanded]="row.node.children.length ? row.expanded : null">
+          <div class="cell-name" [style.padding-left.px]="row.depth * 28">
+            @if (row.node.children.length) {
+              <button type="button" class="chevron" (click)="toggle(row.node.id)"
+                [attr.aria-label]="(row.expanded ? 'Collapse ' : 'Expand ') + row.node.name">
+                <mat-icon>{{ row.expanded ? 'expand_more' : 'chevron_right' }}</mat-icon>
+              </button>
+            } @else {
+              <span class="chevron-spacer"></span>
+            }
+            <span class="node-icon" [class.is-parent]="row.depth === 0">
+              <mat-icon>{{ row.depth === 0 ? 'public' : (row.node.children.length ? 'folder' : 'place') }}</mat-icon>
+            </span>
+            <div class="name-block">
+              <span class="name">{{ row.node.name }}</span>
+              <span class="sub">
+                {{ row.node.code || 'No code' }}
+                @if (row.descendantCount) {
+                  · {{ row.descendantCount }} {{ row.descendantCount === 1 ? 'sub-zone' : 'sub-zones' }}
+                }
+              </span>
+            </div>
+          </div>
+
+          <span class="col-type"><span class="type-tag">{{ typeLabel(row.node.zoneType) }}</span></span>
+
+          <span class="col-status">
+            <span class="pill" [class.on]="row.node.isActive">{{ row.node.isActive ? 'Active' : 'Inactive' }}</span>
+            @if (!row.node.isServiceable) {
+              <span class="pill warn" matTooltip="Customers in this zone can't book">Not serviceable</span>
+            }
+          </span>
+
+          <span class="col-actions">
+            <button mat-icon-button type="button" matTooltip="View" (click)="viewZone.emit(row.node)" aria-label="View zone">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button type="button" matTooltip="Edit" (click)="editZone.emit(row.node)" aria-label="Edit zone">
+              <mat-icon>edit</mat-icon>
+            </button>
+          </span>
+        </div>
+      } @empty {
+        <div class="state">
+          <mat-icon>{{ search() ? 'search_off' : 'map' }}</mat-icon>
+          <p>{{ search() ? 'No zones match your search.' : 'No service zones yet.' }}</p>
+        </div>
+      }
+    }
+  </div>
+</div>

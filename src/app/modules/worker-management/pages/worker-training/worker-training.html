@@ -1,0 +1,173 @@
+<div class="training-container min-h-screen bg-gray-50 flex items-stretch justify-stretch font-sans">
+  
+  <!-- Left Side: Videos Playlist -->
+  <div class="playlist-sidebar w-80 bg-white border-r border-gray-200 flex flex-col p-6 shrink-0 shadow-xs">
+    <div class="brand flex items-center gap-2 mb-6 border-b pb-4">
+      <mat-icon color="primary" class="scale-125">play_circle_filled</mat-icon>
+      <span class="text-gray-800 font-bold text-base tracking-wide">Training Academy</span>
+    </div>
+
+    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Your assigned Courses</h3>
+
+    @if (isLoading() && videos().length === 0) {
+      <div class="flex justify-center py-12">
+        <mat-spinner diameter="30"></mat-spinner>
+      </div>
+    } @else if (videos().length === 0) {
+      <div class="text-center py-12 text-gray-400 text-xs">
+        No training videos assigned to your category.
+      </div>
+    } @else {
+      <div class="videos-list flex flex-col gap-2 overflow-y-auto pr-1">
+        @for (video of videos(); track video.id) {
+          <div class="video-item p-4 rounded-xl border border-gray-150 cursor-pointer transition-all hover:bg-red-50/20"
+               
+               (click)="selectVideo(video)">
+            
+            <div class="flex justify-between items-start gap-2 mb-1.5">
+              <h4 class="font-semibold text-gray-800 text-xs line-clamp-2">{{ video.title }}</h4>
+              <span class="shrink-0 flex items-center gap-1">
+                <mat-icon class="scale-50 text-red-500" *ngIf="video.isWatched">check_circle</mat-icon>
+                <mat-icon class="scale-50 text-red-500" *ngIf="video.isQuizPassed">verified</mat-icon>
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] text-gray-400 font-medium">
+              <span>Duration: {{ video.durationSeconds }}s</span>
+              <span [class.text-red-600]="video.isWatched">{{ video.watchPercentage }}% watched</span>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full bg-gray-100 rounded-full h-1 mt-2 overflow-hidden">
+              <div class="bg-red-500 h-1 rounded-full transition-all" [style.width.%]="video.watchPercentage"></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Right Side: Player & Quiz Panel -->
+  <div class="player-panel flex-1 flex flex-col justify-center items-center p-8 bg-gray-50 overflow-y-auto">
+    
+    @if (selectedVideo()) {
+      <div class="w-full max-w-3xl bg-white rounded-3xl border border-gray-200 shadow-sm p-6 flex flex-col gap-5 relative">
+        
+        @if (isLoading()) {
+          <div class="absolute inset-0 bg-white/70 backdrop-blur-xs flex flex-col items-center justify-center rounded-3xl z-50">
+            <mat-spinner diameter="40"></mat-spinner>
+          </div>
+        }
+
+        <!-- QUIZ ACTIVE PANEL -->
+        @if (showQuiz()) {
+          <div class="quiz-container flex flex-col gap-4">
+            <div class="flex justify-between items-center border-b pb-3 mb-2">
+              <div>
+                <h3 class="text-base font-bold text-gray-800">Module Assessment: {{ selectedVideo().title }}</h3>
+                <p class="text-[10px] text-gray-400">Answer 10 MCQs. Passing score is 70%.</p>
+              </div>
+              <button mat-icon-button (click)="closeQuiz()" class="scale-75"><mat-icon>close</mat-icon></button>
+            </div>
+
+            @if (quizResult()) {
+              <!-- Quiz results page -->
+              <div class="p-6 rounded-2xl flex flex-col items-center gap-4 text-center" 
+                   [class.bg-red-50]="quizResult().isPassed" 
+                   [class.bg-red-50]="!quizResult().isPassed">
+                
+                <mat-icon class="scale-150" 
+                          [class.text-red-500]="quizResult().isPassed" 
+                          [class.text-red-500]="!quizResult().isPassed">
+                  {{ quizResult().isPassed ? 'check_circle' : 'cancel' }}
+                </mat-icon>
+
+                <div>
+                  <h4 class="text-lg font-bold" 
+                      [class.text-red-800]="quizResult().isPassed" 
+                      [class.text-red-800]="!quizResult().isPassed">
+                    {{ quizResult().isPassed ? 'Congratulations! You Passed' : 'Quiz Failed' }}
+                  </h4>
+                  <p class="text-xs text-gray-500 mt-1">Score: {{ quizResult().scorePercentage | number:'1.0-0' }}% ({{ quizResult().correctAnswers }}/{{ quizResult().totalQuestions }} Correct)</p>
+                  <p class="text-[10px] text-gray-400 font-mono mt-1">Attempt #{{ quizResult().attemptNumber }}</p>
+                </div>
+
+                <div class="flex gap-2 mt-2">
+                  <button mat-stroked-button color="primary" class="text-xs" (click)="startQuiz()">Retake Quiz</button>
+                  <button mat-flat-button color="primary" class="text-xs" *ngIf="quizResult().isPassed" (click)="closeQuiz()">Finish Course</button>
+                </div>
+              </div>
+            } @else {
+              <!-- Quiz Questions list -->
+              <div class="questions-list flex flex-col gap-4 max-h-[50vh] overflow-y-auto pr-1">
+                @for (q of quizQuestions(); track q.id; let idx = $index) {
+                  <div class="p-4 bg-gray-50 border rounded-xl flex flex-col gap-2">
+                    <span class="text-xs font-bold text-gray-700">{{ idx + 1 }}. {{ q.question }}</span>
+                    <mat-radio-group [(ngModel)]="selectedAnswers[q.id]" class="flex flex-col gap-1 text-xs">
+                      @for (opt of q.options; track opt; let optIdx = $index) {
+                        <mat-radio-button [value]="optIdx" color="primary">{{ opt }}</mat-radio-button>
+                      }
+                    </mat-radio-group>
+                  </div>
+                }
+              </div>
+
+              <div class="flex justify-end gap-2 border-t pt-4">
+                <button mat-button (click)="closeQuiz()">Cancel</button>
+                <button mat-flat-button color="primary" (click)="submitQuiz()">Submit Assessment</button>
+              </div>
+            }
+          </div>
+        } @else {
+          <!-- VIDEO PLAYER ACTIVE PANEL -->
+          <div class="flex flex-col gap-4">
+            
+            <!-- Custom HTML5 Video Player -->
+            <div class="video-wrapper bg-black rounded-2xl overflow-hidden aspect-video border shadow-xs relative">
+              <video #videoPlayer 
+                     [src]="selectedVideo().videoUrl" 
+                     controls 
+                     (timeupdate)="onTimeUpdate()" 
+                     (ended)="onVideoEnded()"
+                     class="w-full h-full object-contain">
+              </video>
+            </div>
+
+            <!-- Video details -->
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h3 class="text-base font-bold text-gray-800">{{ selectedVideo().title }}</h3>
+                <p class="text-xs text-gray-500 mt-1">{{ selectedVideo().description }}</p>
+              </div>
+
+              <!-- Quiz Action triggers -->
+              <div class="shrink-0">
+                @if (selectedVideo().isQuizPassed) {
+                  <div class="flex items-center gap-1 text-red-600 font-semibold text-xs py-1 px-3 bg-red-50 border border-red-150 rounded-xl">
+                    <mat-icon class="scale-75">verified</mat-icon> Completed & Passed
+                  </div>
+                } @else if (selectedVideo().isWatched) {
+                  <button mat-flat-button color="primary" class="text-xs" (click)="startQuiz()">
+                    <mat-icon>quiz</mat-icon> Take Quiz Assessment
+                  </button>
+                } @else {
+                  <div class="text-[10px] text-gray-400 bg-gray-100 py-1.5 px-3 rounded-lg border border-gray-150">
+                    🔒 Watch 90%+ to unlock Quiz
+                  </div>
+                }
+              </div>
+            </div>
+
+          </div>
+        }
+
+      </div>
+    } @else {
+      <div class="text-center text-gray-400">
+        <mat-icon class="text-5xl mb-2">video_library</mat-icon>
+        <p class="text-sm">Select a course to start learning</p>
+      </div>
+    }
+  </div>
+</div>
+

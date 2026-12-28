@@ -1,0 +1,14 @@
+<div class="admin-layout" [class.sidebar-collapsed]="navState.sidebarCollapsed()">
+  <app-sidebar />
+  @if (navState.mobileNavOpen()) {
+    <div class="nav-backdrop" (click)="navState.closeMobileNav()" aria-hidden="true"></div>
+  }
+  <div class="main-content">
+    <app-header />
+    <app-breadcrumb />
+    <main class="content-area">
+      <router-outlet />
+    </main>
+    <app-footer />
+  </div>
+</div>

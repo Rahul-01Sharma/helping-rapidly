@@ -1,0 +1,93 @@
+@if (isViewMode) { <app-detail-header title="Service category details" section="service category" /> } @else { <h2 mat-dialog-title class="dialog-title">
+  <mat-icon>{{ isViewMode ? 'visibility' : (isEditMode ? 'edit' : 'add_circle') }}</mat-icon>
+  <span>{{ isViewMode ? 'View Category' : (isEditMode ? 'Edit Category' : 'Add New Category') }}</span>
+</h2> }
+
+<form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="dialog-form">
+  <mat-dialog-content class="dialog-content">
+ @if (isViewMode) {
+  <section class="catalog-preview-summary">
+   <div class="catalog-preview-image">@if (previewUrl) { <img [src]="previewUrl" [alt]="categoryForm.get('name')?.value" (error)="previewUrl = null" /> } @else { <mat-icon>home_repair_service</mat-icon><span>Image unavailable</span> }</div>
+   <div><span class="catalog-preview-status" [class.inactive]="!categoryForm.get('isActive')?.value">{{ categoryForm.get('isActive')?.value ? 'Active' : 'Inactive' }}</span><h3>{{ categoryForm.get('name')?.value || 'Unnamed record' }}</h3></div>
+  </section>
+  <section class="catalog-preview-section"><h4>Description</h4><p>{{ categoryForm.get('description')?.value || 'No description provided' }}</p></section>
+  <section class="catalog-preview-section catalog-preview-record"><h4>Record information</h4><dl><div><dt>Slug</dt><dd>{{ categoryForm.get('slug')?.value || '—' }}</dd></div><div><dt>Display order</dt><dd>{{ categoryForm.get('displayOrder')?.value ?? 0 }}</dd></div></dl></section>
+ } @else {
+
+    <div class="form-grid">
+      <!-- Name -->
+      <mat-form-field appearance="outline" class="form-field full-width">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name" placeholder="Enter category name" [required]="!isViewMode" />
+        <mat-error>Name is required</mat-error>
+      </mat-form-field>
+
+      <!-- Slug -->
+      <mat-form-field appearance="outline" class="form-field full-width">
+        <mat-label>Slug (Auto-generated)</mat-label>
+        <input matInput formControlName="slug" placeholder="Slug will be auto-generated" />
+      </mat-form-field>
+
+      <!-- Description -->
+      <mat-form-field appearance="outline" class="form-field full-width">
+        <mat-label>Description</mat-label>
+        <textarea matInput formControlName="description" placeholder="Enter description" rows="3" [required]="!isViewMode"></textarea>
+        <mat-error>Description is required</mat-error>
+      </mat-form-field>
+
+      <!-- Icon Image Upload -->
+      <div class="file-upload-container full-width" style="margin-bottom: 16px;">
+        <label class="upload-label" style="display: block; font-weight: 500; margin-bottom: 8px; color: #475569;">Category Icon / Image{{ isViewMode ? '' : '*' }}</label>
+        <div class="upload-box-wrapper" style="display: flex; align-items: center; gap: 16px; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px; background-color: #f8fafc;">
+          @if (previewUrl) {
+            <div class="preview-box" style="width: 60px; height: 60px; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; background-color: white;">
+              <img [src]="previewUrl" alt="Category Icon" style="width: 100%; height: 100%; object-fit: cover;" />
+            </div>
+          }
+          <div class="upload-actions" style="display: flex; flex-direction: column; gap: 4px;">
+            @if (!isViewMode) {
+              <button mat-stroked-button type="button" (click)="fileInput.click()" style="border-radius: 8px;">
+                <mat-icon>cloud_upload</mat-icon>
+                <span>Choose Picture</span>
+              </button>
+              <input #fileInput type="file" (change)="onFileSelected($event)" accept="image/*" style="display: none;" />
+            }
+            
+            @if (fileError) {
+              <p class="upload-hint error" style="font-size: 12px; color: #dc2626; margin: 0; font-weight: 500;">{{ fileError }}</p>
+            } @else if (selectedFile) {
+              <p class="upload-hint success" style="font-size: 12px; color: #10b981; margin: 0; font-weight: 500;">✓ Selected: {{ selectedFile.name }}</p>
+            } @else if (previewUrl) {
+              <p class="upload-hint success" style="font-size: 12px; color: #64748b; margin: 0;">Current Image loaded</p>
+            } @else {
+              <p class="upload-hint" style="font-size: 12px; margin: 0;" [style.color]="isViewMode ? '#64748b' : '#dc2626'" [style.font-weight]="isViewMode ? '400' : '500'">{{ isViewMode ? 'No picture chosen' : 'Image is required' }}</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Display Order -->
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Display Order</mat-label>
+        <input matInput type="number" formControlName="displayOrder" placeholder="0" [required]="!isViewMode" />
+        <mat-error>Valid display order is required</mat-error>
+      </mat-form-field>
+
+      <!-- Status Checkbox -->
+      <div class="checkbox-container full-width">
+        <mat-checkbox formControlName="isActive">Active Status</mat-checkbox>
+      </div>
+    </div>
+  }
+</mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="dialog-actions">
+@if (isViewMode) { <span class="record-preview-note">Read-only preview</span> }
+    <button mat-button type="button" (click)="onCancel()">{{ isViewMode ? 'Close' : 'Cancel' }}</button>
+    @if (!isViewMode) {
+      <button mat-flat-button color="primary" type="submit" [disabled]="categoryForm.invalid || !!fileError || (!selectedFile && !previewUrl)">
+        {{ isEditMode ? 'Save Changes' : 'Create Category' }}
+      </button>
+    }
+  </mat-dialog-actions>
+</form>

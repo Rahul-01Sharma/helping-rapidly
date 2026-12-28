@@ -1,0 +1,87 @@
+<div class="inactive-dialog">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-icon">
+      <mat-icon>inventory_2</mat-icon>
+    </div>
+    <div class="header-text">
+      <h2>Inactive Products</h2>
+      <p>{{ products().length }} {{ products().length === 1 ? 'product is' : 'products are' }} hidden from bookings</p>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <mat-icon class="search-icon">search</mat-icon>
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search by name, part number or category"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+    @if (search()) {
+      <button type="button" class="clear-btn" (click)="search.set('')" aria-label="Clear search">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </div>
+
+  <!-- List -->
+  <div class="list">
+    @if (filtered().length === 0) {
+      <div class="empty">
+        <div class="empty-icon"><mat-icon>task_alt</mat-icon></div>
+        <h3>{{ search() ? 'No matching products' : 'No inactive products' }}</h3>
+        <p>{{ search() ? 'Try a different name or part number.' : 'Every product in the catalog is active.' }}</p>
+      </div>
+    } @else {
+      @for (product of filtered(); track product.id) {
+        <div class="row">
+          <div class="thumb">
+            @if (imageUrl(product)) {
+              <img [src]="imageUrl(product)" [alt]="product.name" (error)="onImageError(product.id)" />
+            } @else {
+              <mat-icon>inventory_2</mat-icon>
+            }
+          </div>
+          <div class="info">
+            <div class="name-line">
+              <span class="name">{{ product.name }}</span>
+              @if (product.serviceCategoryName) {
+                <span class="category">{{ product.serviceCategoryName }}</span>
+              }
+            </div>
+            <div class="meta">
+              <span><mat-icon>tag</mat-icon>{{ product.partNumber }}</span>
+              <span><mat-icon>currency_rupee</mat-icon>{{ product.unitPrice }} / {{ product.unitOfMeasure }}</span>
+            </div>
+          </div>
+          <button
+            mat-flat-button
+            class="activate-btn"
+            [disabled]="isActivating(product.id)"
+            (click)="activate(product)"
+            matTooltip="Make this product available again"
+          >
+            @if (isActivating(product.id)) {
+              <mat-spinner diameter="16"></mat-spinner>
+            } @else {
+              <mat-icon>check_circle</mat-icon>
+            }
+            Activate
+          </button>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Footer -->
+  <div class="dialog-footer">
+    <span class="hint"><mat-icon>info</mat-icon> Activated products can be used in bookings right away.</span>
+    <button mat-stroked-button (click)="close()">Done</button>
+  </div>
+</div>

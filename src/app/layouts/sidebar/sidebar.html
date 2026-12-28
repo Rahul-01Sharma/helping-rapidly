@@ -1,0 +1,82 @@
+<aside class="sidebar" id="app-sidebar" [class.collapsed]="collapsed()" [class.mobile-open]="navState.mobileNavOpen()" aria-label="Main navigation">
+  <div class="sidebar-header">
+    <div class="logo">
+      <mat-icon class="logo-icon">home_repair_service</mat-icon>
+      @if (!collapsed()) {
+        <span class="logo-copy"><span class="logo-text">Rapid Help</span><span class="logo-kicker">CONTROL CENTER</span></span>
+      }
+    </div>
+    <button mat-icon-button (click)="toggleSidebar()" class="toggle-btn"
+      [attr.aria-label]="navState.isMobile() ? 'Close navigation menu' : (collapsed() ? 'Expand sidebar' : 'Collapse sidebar')">
+      <mat-icon>{{ navState.isMobile() ? 'close' : (collapsed() ? 'chevron_right' : 'chevron_left') }}</mat-icon>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ng-template #navTemplate let-items="items" let-level="level">
+      @for (item of items; track item.label) {
+        @if (item.children) {
+          <div class="nav-group" [class.nested-group]="level > 0">
+            <button 
+              class="nav-item group-toggle" 
+              [class.active]="isGroupActive(item)"
+              (click)="collapsed() && level === 0 ? openFlyout(item, $event.currentTarget) : toggleMenu(item.label)"
+              (mouseenter)="level === 0 && openFlyout(item, $event.currentTarget)"
+              (mouseleave)="level === 0 && scheduleFlyoutClose()"
+              [attr.aria-haspopup]="collapsed() && level === 0 ? 'menu' : null"
+              [attr.aria-label]="collapsed() && level === 0 ? item.label : null">
+              <mat-icon class="nav-icon">{{ item.icon || 'subdirectory_arrow_right' }}</mat-icon>
+              @if (!collapsed() || level > 0) {
+                <span class="nav-label">{{ item.label }}</span>
+                <mat-icon class="expand-icon">{{ isMenuOpen(item) ? 'expand_less' : 'expand_more' }}</mat-icon>
+              }
+            </button>
+            @if (isMenuOpen(item) && (!collapsed() || level > 0)) {
+              <div class="nav-children">
+                <ng-container *ngTemplateOutlet="navTemplate; context: { items: item.children, level: level + 1 }"></ng-container>
+              </div>
+            }
+          </div>
+        } @else {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            class="nav-item"
+            [class.child-item]="level > 0"
+            [matTooltip]="collapsed() && level === 0 ? item.label : ''"
+            matTooltipPosition="right"
+          >
+            <mat-icon class="nav-icon">{{ item.icon || 'arrow_right' }}</mat-icon>
+            @if (!collapsed() || level > 0) {
+              <span class="nav-label">{{ item.label }}</span>
+            }
+            @if (item.badge && (!collapsed() || level > 0)) {
+              <span class="nav-badge">{{ item.badge }}</span>
+            }
+          </a>
+        }
+      }
+    </ng-template>
+
+    <ng-container *ngTemplateOutlet="navTemplate; context: { items: filteredNavItems, level: 0 }"></ng-container>
+  </nav>
+
+  <div class="sidebar-footer">
+    @if (!collapsed()) {
+      <div class="version-info"><span class="status-dot"></span> Systems operational</div>
+    }
+  </div>
+
+  @if (collapsed() && flyout(); as f) {
+    <div class="nav-flyout" role="menu" [style.top.px]="f.top"
+         (mouseenter)="cancelFlyoutClose()" (mouseleave)="scheduleFlyoutClose()">
+      <div class="nav-flyout-title">{{ f.item.label }}</div>
+      @for (child of f.item.children; track child.route) {
+        <a [routerLink]="child.route" routerLinkActive="active" class="nav-flyout-item" role="menuitem" (click)="closeFlyout()">
+          <mat-icon class="nav-icon">{{ child.icon || 'arrow_right' }}</mat-icon>
+          <span>{{ child.label }}</span>
+        </a>
+      }
+    </div>
+  }
+</aside>

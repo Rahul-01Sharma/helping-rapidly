@@ -1,0 +1,51 @@
+<div class="page-heading">
+  <div class="page-heading__copy">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ title() }}</h1>
+    @if (subtitle()) {
+      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ subtitle() }}</p>
+    }
+  </div>
+  <div class="page-heading__actions">
+    <ng-content select="[actions]" />
+
+    @if (showExportButtons()) {
+      <button
+        mat-raised-button
+        color="primary"
+        class="flex items-center gap-2"
+        (click)="exportExcelClick.emit()"
+        [disabled]="isExportingExcel()"
+      >
+        @if (isExportingExcel()) {
+          <mat-icon class="spin">autorenew</mat-icon>
+        } @else {
+          <mat-icon>grid_on</mat-icon>
+        }
+        Export Excel
+      </button>
+
+      <button
+        mat-raised-button
+        color="primary"
+        class="flex items-center gap-2"
+        (click)="exportPdfClick.emit()"
+        [disabled]="isExportingPdf()"
+      >
+        @if (isExportingPdf()) {
+          <mat-icon class="spin">autorenew</mat-icon>
+        } @else {
+          <mat-icon>picture_as_pdf</mat-icon>
+        }
+        Export PDF
+      </button>
+    }
+
+    <!-- Add Unit — UNCHANGED, exactly as original -->
+    @if (showAddButton()) {
+      <button mat-raised-button color="primary" class="brand-primary-action" (click)="addButtonClick.emit()">
+        <mat-icon>{{ addButtonIcon() }}</mat-icon>
+        {{ addButtonText() }}
+      </button>
+    }
+  </div>
+</div>

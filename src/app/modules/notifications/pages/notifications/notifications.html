@@ -1,0 +1,18 @@
+<div class="page-container">
+  <app-page-header title="System Notifications" subtitle="View and manage system alerts and messages" [showAddButton]="false"></app-page-header>
+  
+  <div class="content-section">
+    <mat-card class="table-card p-0">
+      <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)" 
+        [columns]="columns" 
+        [data]="data()" 
+        [isLoading]="isLoading()"
+        [actions]="['delete']"
+        (deleteItem)="onDelete($event)"
+      />
+    </mat-card>
+  </div>
+</div>

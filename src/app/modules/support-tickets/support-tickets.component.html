@@ -1,0 +1,68 @@
+<div class="support-page">
+  <div class="page-heading">
+    <div>
+      <h1>Support Tickets</h1>
+      <p>Manage customer and worker tickets, cancellations, and complaints.</p>
+    </div>
+    <button type="button" class="refresh-button" (click)="loadTickets()" [disabled]="isLoading()">
+      <span aria-hidden="true">↻</span> Refresh
+    </button>
+  </div>
+
+  <div class="summary-card">
+    <span class="summary-label">Total tickets</span>
+    <strong>{{ tickets().length }}</strong>
+  </div>
+
+  <div *ngIf="isLoading()" class="state-panel" aria-live="polite">
+    <div class="loading-spinner"></div>
+    <p>Loading support tickets…</p>
+  </div>
+
+  <div *ngIf="!isLoading() && errorMessage()" class="state-panel error-state">
+    <strong>Unable to load tickets</strong>
+    <p>{{ errorMessage() }}</p>
+    <p>Use the refresh button to try again.</p>
+  </div>
+
+  <div *ngIf="!isLoading() && !errorMessage() && tickets().length === 0" class="state-panel empty-state">
+    <span class="empty-icon">✓</span>
+    <strong>No support tickets found</strong>
+    <p>There are no tickets requiring attention right now.</p>
+  </div>
+
+  <div *ngIf="!isLoading() && !errorMessage() && tickets().length > 0" class="ticket-list">
+    <article *ngFor="let t of tickets()" class="ticket-card">
+      <div class="ticket-content">
+        <div class="ticket-meta">
+          <span class="ticket-number">
+            Ticket #{{ t.ticketNumber || t.number || (t.id | slice:0:8) }}
+          </span>
+          <span class="status-badge">
+            {{ t.status === 0 ? 'Open' : t.status === 1 ? 'Assigned' : t.status >= 4 ? 'Resolved/Closed' : 'Waiting' }}
+          </span>
+        </div>
+        
+        <h3>{{ t.subject || t.title || 'Support request' }}</h3>
+        <p class="description">{{ t.description || t.message || 'No description provided.' }}</p>
+        
+        <div class="created-date">
+          Created: {{ (t.createdOn || t.createdAt) | date:'medium' }}
+          <span *ngIf="t.bookingId">Booking ID: {{ t.bookingId }}</span>
+        </div>
+      </div>
+      
+      <div class="ticket-actions">
+        <button *ngIf="t.status === 0" (click)="assignToMe(t.id)" class="primary-button">
+          Assign to Me
+        </button>
+        <button *ngIf="t.category === 3 && t.status !== 4 && t.status !== 5" (click)="approveCancellation(t.id)" class="primary-button">
+          Approve Cancellation
+        </button>
+        <button type="button" (click)="openDetails(t.id)" class="secondary-button">
+          View Details
+        </button>
+      </div>
+    </article>
+  </div>
+</div>

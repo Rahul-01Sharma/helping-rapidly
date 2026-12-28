@@ -1,0 +1,135 @@
+.login-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 78% 16%, rgba(213, 25, 25, .22), transparent 32%),
+    linear-gradient(135deg, #111319 0%, #1b1e25 56%, #2b1114 100%);
+  padding: 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 20px;
+  padding: clamp(24px, 7vw, 40px);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .42);
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 32px;
+
+  .brand-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: #e21b23;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #171a20;
+    margin: 0;
+  }
+
+  p {
+    font-size: 14px;
+    color: #64748B;
+    margin: 4px 0 0;
+  }
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #FEE2E2;
+  color: #DC2626;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.forgot-link {
+  font-size: 13px;
+  color: #c90d15;
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.login-btn {
+  width: 100%;
+  height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #e71920, #b50008) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 18px rgba(201, 13, 21, .22);
+}
+
+.signup-prompt {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 14px;
+  color: #64748B;
+
+  a {
+    color: #c90d15;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.login-footer {
+  text-align: center;
+  margin-top: 24px;
+
+  p {
+    font-size: 12px;
+    color: #94A3B8;
+    margin: 0;
+  }
+}
+
+.forgot-password { text-align: right; margin-top: -12px; margin-bottom: 16px; font-size: 14px; a { color: #d20b0b; text-decoration: none; font-weight: 500; &:hover { text-decoration: underline; } } }

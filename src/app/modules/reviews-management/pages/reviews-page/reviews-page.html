@@ -1,0 +1,73 @@
+<app-page-header title="Reviews & Ratings" icon="star">
+  <div class="stats-container" *ngIf="stats">
+    <app-stat-card 
+      title="Total Booking Reviews" 
+      [value]="stats.totalBookingReviews" 
+      icon="book"
+      color="primary">
+    </app-stat-card>
+    <app-stat-card 
+      title="Avg Booking Rating" 
+      [value]="stats.averageBookingRating" 
+      icon="star"
+      color="warning">
+    </app-stat-card>
+    <app-stat-card 
+      title="Total Service Reviews" 
+      [value]="stats.totalServiceReviews" 
+      icon="miscellaneous_services"
+      color="primary">
+    </app-stat-card>
+    <app-stat-card 
+      title="Avg Service Rating" 
+      [value]="stats.averageServiceRating" 
+      icon="star"
+      color="warning">
+    </app-stat-card>
+  </div>
+</app-page-header>
+
+<div class="page-content">
+  <mat-card>
+    <mat-tab-group>
+      <mat-tab label="Booking Reviews">
+        <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)"
+          [columns]="bookingColumns"
+          [data]="bookingReviews"
+          [totalItems]="bookingTotalCount"
+          [pageSize]="bookingPageSize"
+          [pageIndex]="bookingPageNumber - 1"
+          [isLoading]="bookingLoading"
+          [actions]="['view', 'toggleVisibility', 'delete']"
+          [serverSide]="true"
+          (pageChange)="onBookingPageChange($event)"
+          (viewItem)="onBookingAction({action: 'view', row: $event})"
+          (deleteItem)="onBookingAction({action: 'delete', row: $event})"
+          (customAction)="onBookingAction($event)">
+        </app-data-table>
+      </mat-tab>
+      
+      <mat-tab label="Service Reviews">
+        <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)"
+          [columns]="serviceColumns"
+          [data]="serviceReviews"
+          [totalItems]="serviceTotalCount"
+          [pageSize]="servicePageSize"
+          [pageIndex]="servicePageNumber - 1"
+          [isLoading]="serviceLoading"
+          [actions]="['view', 'delete']"
+          [serverSide]="true"
+          (pageChange)="onServicePageChange($event)"
+          (viewItem)="onServiceAction({action: 'view', row: $event})"
+          (deleteItem)="onServiceAction({action: 'delete', row: $event})">
+        </app-data-table>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card>
+</div>

@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/modules/supplier-requests/supplier-request-flow.spec.ts",
+    "src/app/modules/supplier-requests/services/supplier-requests.spec.ts"
+  ]
+}

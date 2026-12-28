@@ -1,0 +1,1752 @@
+@use '@angular/material' as mat;
+@import 'tailwindcss';
+
+// Follow ThemeState's explicit app theme, not the operating-system preference.
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary-300: #ff9999;
+  --color-primary-400: #ff4d4d;
+  --color-primary-500: #ff0000;
+  --color-primary-600: #e60000;
+  --color-primary-700: #cc0000;
+  --color-primary-800: #990000;
+  --color-primary-900: #700000;
+
+  --color-gold-300: #ff9999;
+  --color-gold-400: #ff4d4d;
+  --color-gold-500: #ff0000;
+  --color-gold-600: #cc0000;
+
+  --color-success-500: #cc0000;
+  --color-success-600: #990000;
+  --color-warning-500: #ff4d4d;
+  --color-warning-600: #cc0000;
+  --color-danger-500: #990000;
+  --color-danger-600: #700000;
+
+  --color-bg: #f7f7f8;
+  --color-bg-dark: #181818;
+  --color-card: #ffffff;
+  --color-card-dark: #212121;
+  --color-sidebar: #8b0000;
+  --color-sidebar-dark: #700000;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html { overflow-x: hidden; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  background: #f4f6f8;
+  color: #17212b;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; }
+
+.dark body {
+  background-color: var(--color-bg-dark);
+  color: #e2e8f0;
+}
+
+// Global invisible scrollbars (scrolling remains active)
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+html, body, * {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+// Material overrides
+.mat-mdc-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-raised-button,
+.mat-mdc-outlined-button {
+  border-radius: 10px !important;
+  min-height: 42px;
+  padding-inline: 18px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  transition: background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, transform 160ms ease !important;
+}
+
+$btn-red: #e60000;
+$btn-red-ring: rgba(153, 0, 0, 0.2);
+
+.mat-mdc-unelevated-button:not(.mat-warn):not(.plain-btn),
+.mat-mdc-raised-button:not(.mat-warn):not(.plain-btn),
+.brand-primary-action {
+  --mdc-protected-button-container-color: #{$btn-red};
+  --mdc-protected-button-label-text-color: #fff;
+  --mdc-filled-button-container-color: #{$btn-red};
+  --mdc-filled-button-label-text-color: #fff;
+  --mat-button-filled-container-color: #{$btn-red};
+  --mat-button-filled-label-text-color: #fff;
+  height: 40px;
+  min-height: 40px;
+  background-color: $btn-red !important;
+  color: #fff !important;
+  border: 1.5px solid $btn-red !important;
+  box-shadow: 0 4px 12px $btn-red-ring !important;
+
+  &:not(:disabled):hover {
+    background-color: #fff !important;
+    color: $btn-red !important;
+    border-color: $btn-red !important;
+    box-shadow: none !important;
+    transform: none;
+  }
+
+  &:disabled,
+  &[disabled] {
+    background-color: #fca5a5 !important;
+    border-color: #fca5a5 !important;
+    color: #fff !important;
+    opacity: 1;
+    box-shadow: none !important;
+  }
+}
+
+.mat-mdc-button:not(.mat-warn):not(.plain-btn):not(.mat-mdc-icon-button),
+.mat-mdc-outlined-button:not(.mat-warn):not(.plain-btn) {
+  --mdc-text-button-label-text-color: #{$btn-red};
+  --mdc-outlined-button-label-text-color: #{$btn-red};
+  --mdc-outlined-button-outline-color: #{$btn-red};
+  --mat-button-text-label-text-color: #{$btn-red};
+  --mat-button-outlined-label-text-color: #{$btn-red};
+  height: 40px;
+  min-height: 40px;
+  background-color: #fff !important;
+  color: $btn-red !important;
+  border: 1.5px solid $btn-red !important;
+
+  &:not(:disabled):hover {
+    background-color: $btn-red !important;
+    color: #fff !important;
+    border-color: $btn-red !important;
+  }
+
+  &:disabled,
+  &[disabled] {
+    background-color: #fff !important;
+    border-color: #fca5a5 !important;
+    color: #fca5a5 !important;
+    opacity: 1;
+  }
+}
+
+.mat-mdc-unelevated-button:not(.mat-warn):not(.plain-btn),
+.mat-mdc-raised-button:not(.mat-warn):not(.plain-btn),
+.mat-mdc-button:not(.mat-warn):not(.plain-btn):not(.mat-mdc-icon-button),
+.mat-mdc-outlined-button:not(.mat-warn):not(.plain-btn),
+.brand-primary-action {
+  border-radius: 10px !important;
+  padding: 0 18px !important;
+  font-weight: 600 !important;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+
+  .mat-mdc-button-persistent-ripple::before,
+  .mat-mdc-button-ripple { background-color: transparent !important; opacity: 0 !important; }
+  .mat-icon { color: inherit !important; transition: color 0.18s ease; }
+}
+
+.dark {
+  .mat-mdc-button:not(.mat-warn):not(.plain-btn):not(.mat-mdc-icon-button):not(:disabled):not(:hover),
+  .mat-mdc-outlined-button:not(.mat-warn):not(.plain-btn):not(:disabled):not(:hover) {
+    background-color: transparent !important;
+  }
+}
+
+.mat-mdc-button:disabled,
+.mat-mdc-raised-button:disabled,
+.mat-mdc-unelevated-button:disabled,
+.mat-mdc-outlined-button:disabled {
+  transform: none !important;
+}
+
+/* ===================================================================
+   GLOBAL TEXT BOXES – same look as the Filters modal fields
+   (10px radius, slate border, red focus, 14px text). Single-line fields are 48px tall
+   with a centred label/value; textareas keep a flexible height but share the same
+   border/radius/colours; disabled fields (e.g. auto-generated Slug) use the same
+   box, just greyed. View-only dialogs (.detail-view) keep their own styling.
+=================================================================== */
+.mat-mdc-form-field.mat-form-field-appearance-outline:not(.detail-view *) {
+  --mdc-outlined-text-field-outline-color: #cbd5e1;
+  --mdc-outlined-text-field-hover-outline-color: #94a3b8;
+  --mdc-outlined-text-field-focus-outline-color: #dc2626;
+  --mdc-outlined-text-field-focus-label-text-color: #dc2626;
+  --mdc-outlined-text-field-label-text-color: #64748b;
+  --mdc-outlined-text-field-hover-label-text-color: #64748b;
+  --mdc-outlined-text-field-input-text-color: #0f172a;
+  --mdc-outlined-text-field-outline-width: 1px;
+  --mdc-outlined-text-field-focus-outline-width: 2px;
+  --mdc-outlined-text-field-container-shape: 10px;
+  --mat-select-enabled-arrow-color: #64748b;
+  --mat-select-focused-arrow-color: #dc2626;
+
+  /* --rh-input-font-size is 14px by default and 16px on touch screens (iOS zooms into smaller inputs). */
+  .mat-mdc-select,
+  .mat-mdc-input-element,
+  .mat-mdc-select-value { font-size: var(--rh-input-font-size, 14px); }
+  .mdc-floating-label { font-size: 14px; }
+
+  .mdc-notched-outline__leading { border-radius: 10px 0 0 10px !important; }
+  .mdc-notched-outline__trailing { border-radius: 0 10px 10px 0 !important; }
+
+  /* ---- single-line inputs / selects: fixed 48px, centred ---- */
+  &:not(:has(textarea)) {
+    --mat-form-field-container-height: 48px;
+    --mat-form-field-container-vertical-padding: 0px;
+    --mat-form-field-filled-with-label-container-padding-top: 0px;
+    --mat-form-field-filled-with-label-container-padding-bottom: 0px;
+
+    .mat-mdc-text-field-wrapper { height: 48px; }
+    .mat-mdc-form-field-flex { align-items: center; height: 48px; }
+
+    .mat-mdc-form-field-infix {
+      display: flex;
+      align-items: center;
+      min-height: 48px !important;
+      height: 48px;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+
+    .mat-mdc-select { display: flex; align-items: center; height: 100%; }
+    .mat-mdc-select-trigger { height: 100%; align-items: center; }
+    .mat-mdc-select-value { display: flex; align-items: center; line-height: 1.2; }
+    .mat-mdc-input-element { height: 100%; line-height: 48px; padding: 0; }
+
+    /* Centre the resting label – but not when a prefix icon exists, where Material
+       shifts the label sideways with its own transform. */
+    &:not(.mat-mdc-form-field-has-icon-prefix) .mdc-floating-label:not(.mdc-floating-label--float-above) {
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      line-height: 1.2;
+    }
+  }
+
+  /* ---- textareas: same border/radius, flexible height ---- */
+  &:has(textarea) {
+    .mat-mdc-input-element { font-size: var(--rh-input-font-size, 14px); line-height: 1.5; }
+    textarea.mat-mdc-input-element { min-height: 72px; }
+  }
+
+  /* ---- disabled (e.g. Slug auto-generated): same box, greyed ---- */
+  &.mat-form-field-disabled {
+    --mdc-outlined-text-field-disabled-outline-color: #e2e8f0;
+    --mdc-outlined-text-field-disabled-label-text-color: #94a3b8;
+    --mdc-outlined-text-field-disabled-input-text-color: #94a3b8;
+    .mat-mdc-text-field-wrapper { background: #f8fafc; border-radius: 10px; }
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__trailing,
+    .mdc-notched-outline__notch { border-color: #e2e8f0 !important; }
+  }
+}
+
+.dark .mat-mdc-form-field.mat-form-field-appearance-outline:not(.detail-view *) {
+  --mdc-outlined-text-field-outline-color: #475569;
+  --mdc-outlined-text-field-hover-outline-color: #64748b;
+  --mdc-outlined-text-field-label-text-color: #94a3b8;
+  --mdc-outlined-text-field-hover-label-text-color: #94a3b8;
+  --mdc-outlined-text-field-input-text-color: #e2e8f0;
+  &.mat-form-field-disabled .mat-mdc-text-field-wrapper { background: #292929; }
+}
+
+.mat-mdc-card {
+  border-radius: 12px !important;
+}
+
+.mat-mdc-dialog-container {
+  border-radius: 16px !important;
+}
+
+// Stats grid used across modules
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+
+  @media (max-width: 1280px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Shared module layout guardrails. Wide data tables scroll inside their card,
+   while the application shell always stays within the viewport. */
+.page-container {
+  width: 100%;
+  max-width: 1440px;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.page-container:not(.grid) {
+  row-gap: 16px;
+}
+
+.page-container > *,
+.page-toolbar,
+.table-card,
+app-data-table,
+app-filter-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.page-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 0 !important; }
+
+/* ---------------------------------------------------------------------
+   List-page toolbar (every page with <app-filter-panel> + <app-search-bar>)
+
+   Desktop row, aligned to the stat-card grid above it:
+
+     [ Search: 1 card wide ] [ applied-filter chips fill the gap ] [ Status ][ Filters ]
+
+   - Search is exactly one stat card wide. --rh-cols / --rh-gap mirror the
+     .stats-grid column count and gap at each breakpoint (see tokens below).
+   - Status switch + Filters button always sit together on the right.
+   - Applied-filter chips show in the free space between Search and Status.
+   - When the toolbar is too narrow for that (container query), the search grows
+     and the chips drop to their own row underneath.
+   Pages place <app-filter-panel> before <app-search-bar>. Instead of editing every
+   page, the wrappers are flattened (display: contents) so search field, chips,
+   status switch and Filters button become siblings, then ordered with `order`.
+   --------------------------------------------------------------------- */
+$rh-toolbar: '.page-toolbar.page-toolbar:has(> app-filter-panel):has(> app-search-bar)';
+
+:root { --rh-cols: 4; --rh-gap: 20px; }
+@media (max-width: 1280px) { :root { --rh-cols: 3; } }
+@media (max-width: 1023.98px) { :root { --rh-cols: 2; --rh-gap: 12px; } }
+/* Desktop list pages use the viewport-sized workspace: 4 tiles, 12px gap. */
+@media (min-width: 1024px) and (min-height: 640px) {
+  app-admin-layout .page-container:has(> .table-card, > .zone-tab-content) { --rh-cols: 4; --rh-gap: 12px; }
+}
+
+#{$rh-toolbar} {
+  container: rh-toolbar / inline-size;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+
+  > app-search-bar,
+  > app-search-bar > .search-toolbar,
+  > app-filter-panel,
+  > app-filter-panel > .filter-bar { display: contents !important; }
+
+  /* 1. Search: one stat-card wide. margin-right:auto keeps Status + Filters on the
+        right even when there are no chips. */
+  > app-search-bar .search-field {
+    order: 1;
+    flex: 0 0 calc((100% - (var(--rh-cols) - 1) * var(--rh-gap)) / var(--rh-cols));
+    min-width: 200px;
+    max-width: 100%;
+
+    input { text-overflow: ellipsis; }
+  }
+
+  /* Refresh button sits right AFTER the search field (same order, later in the DOM).
+     It takes the margin-right:auto so Status + Filters stay on the right. */
+  > app-search-bar .refresh-btn {
+    order: 1;
+    margin-right: auto;
+  }
+
+  /* 2. Applied-filter chips: fill the space between Search and Status.
+        Chips shrink (ellipsis, full text in the tooltip) instead of wrapping. */
+  > app-filter-panel .applied-filters {
+    order: 2;
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  > app-filter-panel .applied-filters .applied-chip { flex: 0 0 auto; }
+  > app-filter-panel .applied-filters .clear-all-btn { flex: 0 0 auto; }
+
+  /* 3 + 4. Status switch and Filters button, side by side. */
+  > app-search-bar .status-switch { order: 3; }
+  > app-filter-panel .filter-btn { order: 4; flex: 0 0 auto; }
+}
+
+/* Not enough room for the chips between the controls: search grows,
+   chips go to their own row below. */
+@container rh-toolbar (max-width: 820px) {
+  #{$rh-toolbar} > app-search-bar .search-field {
+    flex: 1 1 220px;
+    max-width: none;
+    margin-right: 0;
+  }
+  #{$rh-toolbar} > app-search-bar .refresh-btn { margin-right: 0; }
+  #{$rh-toolbar} > app-filter-panel .applied-filters {
+    order: 5;
+    flex: 0 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}
+
+/* Phones: search on its own full row, Status + Filters together on the next one. */
+@media (max-width: 640px) {
+  /* Refresh stays on the same row, right after the search box. */
+  #{$rh-toolbar} > app-search-bar .search-field {
+    flex: 1 1 calc(100% - var(--control-height, 42px) - 13px);
+    min-width: 0;
+  }
+  #{$rh-toolbar} > app-search-bar .refresh-btn { margin-right: 0; }
+}
+
+app-filter-panel {
+  margin-block: 0 !important;
+}
+
+.clickable-card {
+  // Stat cards are display-only. Prevent legacy page-level click handlers
+  // from turning them into filters or navigation controls.
+  pointer-events: none;
+  cursor: default !important;
+  border-radius: 14px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.module-actions,
+[actions].module-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .module-actions,
+  [actions].module-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------------------------------------------------
+   Global Status Badges (Pills)
+--------------------------------------------------- */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid transparent;
+}
+
+.status-active, .status-approved, .status-completed {
+  background-color: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+}
+
+.status-pending {
+  background-color: #f59e0b;
+  color: #ffffff;
+  border-color: #f59e0b;
+}
+
+.status-inactive, .status-draft {
+  background-color: #4b5563;
+  color: #ffffff;
+  border-color: #4b5563;
+}
+
+.status-rejected, .status-danger, .status-cancelled, .status-failed {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.status-info, .status-assigned, .status-in_progress {
+  background-color: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+
+/* ---------------------------------------------------
+   ngx-toastr Container Styling
+--------------------------------------------------- */
+.toast-container {
+  z-index: 99999 !important;
+  margin-top: 24px;
+  margin-right: 24px;
+  pointer-events: none;
+}
+.toast-container * {
+  pointer-events: auto;
+}
+
+@media (max-width: 600px) {
+  .toast-container {
+    margin-top: 12px;
+    margin-right: 12px;
+    margin-left: 12px;
+    width: calc(100vw - 24px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+
+.clickable-card {
+  border-radius: 12px !important;
+}
+
+
+
+
+
+
+
+
+
+/* Shell bars never participate in the routed page's scroll area. */
+app-admin-layout .main-content > app-header,
+app-admin-layout .main-content > app-breadcrumb,
+app-admin-layout .main-content > app-footer { flex: 0 0 auto; }
+
+/* All list modules share a viewport-sized workspace. Non-table routes keep
+   normal content scrolling; dialogs and nested service tabs are unaffected. */
+@media (min-width: 1024px) and (min-height: 640px) {
+  app-admin-layout .content-area:has(> * > .page-container > .table-card, > * > .page-container > .zone-tab-content) {
+    overflow: hidden;
+  }
+  app-admin-layout .content-area > :has(> .page-container > .table-card, > .page-container > .zone-tab-content) {
+    display: block;
+    height: 100%;
+    min-height: 0;
+  }
+  app-admin-layout .content-area > * > .page-container:has(> .table-card, > .zone-tab-content) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    gap: 10px;
+  }
+  app-admin-layout .content-area > * > .page-container:has(> .table-card, > .zone-tab-content) > * {
+    flex: 0 0 auto;
+    margin-block: 0;
+  }
+  app-admin-layout .content-area > * > .page-container > .table-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 140px;
+    overflow: hidden;
+    padding: 0;
+  }
+  app-admin-layout .page-container > .table-card > app-data-table {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  app-admin-layout .page-container > .table-card .data-table-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  app-admin-layout .page-container > .table-card .table-scroll-region {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+  }
+  app-admin-layout .page-container > .table-card mat-paginator {
+    flex: 0 0 auto;
+  }
+  app-admin-layout .page-container > .stats-grid {
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  }
+  app-admin-layout .page-container > .filter-panel .filter-header {
+    padding: 8px 14px;
+    min-height: 44px;
+  }
+  app-admin-layout .page-container .filter-grid {
+    max-height: 24dvh;
+    overflow: auto;
+  }
+}
+
+/* Keep the results scrollable outside full-height list pages too. */
+.table-scroll-region {
+  overflow: auto;
+  max-height: min(568px, 75dvh);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+  overscroll-behavior: contain;
+}
+.table-scroll-region::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+  height: 8px;
+}
+.table-scroll-region:focus-visible { outline: 2px solid #6366f1; outline-offset: -2px; }
+.table-scroll-region thead { position: sticky; top: 0; z-index: 30; background: #f7f7f8; }
+.table-scroll-region .mat-mdc-header-cell { position: sticky; top: 0; background: #f7f7f8; }
+.table-scroll-region .mat-column-actions.mat-mdc-header-cell { right: 0; z-index: 31; }
+.table-scroll-region td.mat-column-actions { position: sticky; right: 0; z-index: 1; background: inherit; }
+.table-scroll-region .mat-mdc-header-row { height: 44px; }
+.table-card .mat-mdc-paginator-container { min-height: 52px; }
+.dark .table-scroll-region thead { background: #262626; }
+.dark .table-scroll-region .mat-mdc-header-cell { background: #262626; color: #cbd5e1; }
+.dark .table-scroll-region .mat-mdc-row { background: #212121; }
+.dark .table-scroll-region .mat-mdc-cell { border-bottom-color: #374151; }
+
+/* Compact summary tiles on phones without hiding any controls. */
+@media (max-width: 640px) {
+  app-admin-layout .page-container:has(> .table-card, > .zone-tab-content) { gap: 12px; padding: 0; }
+  app-admin-layout .page-container:has(> .table-card, > .zone-tab-content) > .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+@media (max-width: 380px) {
+  app-admin-layout .page-container:has(> .table-card, > .zone-tab-content) > .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* One compact filter size for shared and module-specific filter panels. */
+app-admin-layout .page-container .filter-panel {
+  @include mat.form-field-overrides((
+    container-height: 44px,
+    container-vertical-padding: 10px,
+    container-text-size: 14px,
+    outlined-label-text-size: 14px,
+    outlined-container-shape: 8px,
+  ));
+  @include mat.select-overrides((trigger-text-size: 14px));
+
+  .filter-grid { gap: 10px 12px; padding: 10px 12px 12px; }
+  .filter-header { min-height: 40px; padding: 6px 14px; }
+  .filter-title { font-size: 14px; }
+}
+
+/* Shared multiselect overlays live outside the component's style boundary. */
+.mat-mdc-select-panel:is(:has(app-multiselect-tools), .shared-filter-select-panel) {
+  --dropdown-bg: #fff;
+  --dropdown-text: #334155;
+  --dropdown-border: #e2e8f0;
+  --dropdown-search: #f8fafc;
+  --mat-option-label-text-size: 13px;
+  --mat-option-label-text-color: #334155;
+  --mat-option-selected-state-label-text-color: #b91c1c;
+  --mat-option-selected-state-layer-color: #fff1f2;
+  --mat-option-hover-state-layer-color: #f8fafc;
+  --mat-option-focus-state-layer-color: #f1f5f9;
+  --mat-pseudo-checkbox-full-selected-icon-color: #dc2626;
+  padding: 6px 0;
+  border: 1px solid var(--dropdown-border);
+  border-radius: 10px !important;
+  background: var(--dropdown-bg) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .12), 0 2px 6px rgba(15, 23, 42, .04);
+  max-height: min(320px, 50dvh);
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+
+  .mat-mdc-option { min-height: 38px; padding: 8px 14px; font-size: 13px; line-height: 20px; }
+  .mdc-list-item__primary-text { white-space: normal; overflow-wrap: anywhere; }
+  .mat-pseudo-checkbox { width: 16px; height: 16px; margin-right: 10px; }
+  &::-webkit-scrollbar { display: block; width: 6px; }
+}
+.dark .mat-mdc-select-panel:has(app-multiselect-tools) {
+  --dropdown-bg: #212121;
+  --dropdown-text: #e2e8f0;
+  --dropdown-border: #404040;
+  --dropdown-search: #292929;
+  --dropdown-accent: #fca5a5;
+  --mat-option-label-text-color: #e2e8f0;
+  --mat-option-selected-state-label-text-color: #fca5a5;
+  --mat-option-selected-state-layer-color: #422626;
+  --mat-option-hover-state-layer-color: #292929;
+  --mat-option-focus-state-layer-color: #333;
+}
+
+/* Alternative Service Zone tabs use the same fixed workspace as list tables. */
+@media (min-width: 1024px) and (min-height: 640px) {
+  app-admin-layout .content-area > * > .page-container > .zone-tab-content {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  app-admin-layout .page-container > .pricing-grid.zone-tab-content {
+    overflow: auto;
+    align-content: start;
+    padding: 2px 6px 6px 2px;
+  }
+  app-admin-layout app-service-zone-tree.zone-tab-content {
+    display: flex;
+    flex-direction: column;
+  }
+  app-service-zone-tree.zone-tab-content .tree-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  app-service-zone-tree.zone-tab-content .tree-toolbar,
+  app-service-zone-tree.zone-tab-content .tree-head { flex: 0 0 auto; }
+  app-service-zone-tree.zone-tab-content .tree-body {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+.zone-tab-content.pricing-grid,
+.zone-tab-content .tree-body {
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+  overscroll-behavior: contain;
+  &:focus-visible { outline: 2px solid #6366f1; outline-offset: -2px; }
+  &::-webkit-scrollbar { display: block; width: 8px; height: 8px; }
+}
+
+/* Fixed workspaces for settings, reports and the cluster hierarchy. */
+@media (min-width: 1024px) and (min-height: 640px) {
+  app-admin-layout .content-area:has(> * > .fixed-content-page) { overflow: hidden; }
+  app-admin-layout .content-area > :has(> .fixed-content-page) { display: block; height: 100%; min-height: 0; }
+  app-admin-layout .content-area > * > .fixed-content-page {
+    display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 12px; padding: 0;
+  }
+  .fixed-content-page > * { flex: 0 0 auto; }
+  app-admin-layout .settings-page > .settings-layout { flex: 1 1 0; min-height: 0; gap: 12px; }
+  .settings-layout > .settings-tabs { flex: 0 0 auto; }
+  .settings-layout > .settings-content { flex: 1 1 0; min-height: 0; overflow: auto; padding-bottom: 90px; }
+  app-admin-layout .reports-page > .report-content-scroll { flex: 1 1 0; min-height: 0; overflow: auto; }
+  .cluster-tree.zone-tab-content { display: flex; flex-direction: column; padding: 12px; }
+  .cluster-tree > .tree-card-header { flex: 0 0 auto; padding: 0 4px 12px; }
+  .cluster-tree > .cluster-tree-scroll { flex: 1 1 0; min-height: 0; overflow: auto; padding: 0 4px; }
+}
+.report-content-scroll { display: flex; flex-direction: column; gap: 16px; }
+.report-content-scroll, .settings-content, .cluster-tree-scroll {
+  scrollbar-width: thin; scrollbar-color: #94a3b8 transparent; overscroll-behavior: contain;
+  &::-webkit-scrollbar { display: block; width: 8px; height: 8px; }
+}
+app-admin-layout .reports-page .filter-bar {
+  padding: 10px 12px; gap: 10px; border-radius: 12px;
+  .filter-head { min-height: 30px; padding-bottom: 8px; }
+  .filter-title { font-size: 14px; }
+  .date-trigger { height: 44px; border-radius: 8px; font-size: 13px; }
+  .date-caption { font-size: 10px; }
+  .date-value { font-size: 13px; }
+}
+app-admin-layout .reports-page .filter-toggle {
+  display: flex; align-items: center; gap: 8px; padding: 0;
+  border: 0; background: transparent; color: inherit; font: inherit; font-size: 14px;
+  font-weight: 600; cursor: pointer;
+  &:focus-visible { outline: 2px solid #6366f1; outline-offset: 4px; }
+}
+
+app-admin-layout .reports-page {
+  .report-date-control { grid-column: 1 / -1; max-width: 360px; }
+  .report-date-control .date-trigger { height: 44px; border-radius: 8px; font-size: 13px; }
+  > .kpi-grid { gap: 8px; }
+  > .kpi-grid .kpi { padding: 10px 14px; border-radius: 12px; }
+  > .kpi-grid .kpi-value { font-size: 22px; }
+}
+
+/* Reports: date range and four selectors share one compact desktop row. */
+app-admin-layout .reports-page app-filter-panel .filter-panel {
+  @include mat.form-field-overrides((
+    container-height: 40px,
+    container-vertical-padding: 8px,
+    container-text-size: 13px,
+    outlined-label-text-size: 13px,
+  ));
+  @include mat.select-overrides((trigger-text-size: 13px));
+  .filter-grid { gap: 8px; padding: 10px 12px; align-items: center; }
+  .report-date-control { min-width: 0; max-width: none; }
+  .report-date-control .date-trigger { height: 40px; gap: 6px; padding-inline: 10px; }
+  .date-caption { font-size: 10px; line-height: 12px; }
+  .date-value { font-size: 12px; line-height: 16px; white-space: nowrap; }
+  .date-text { min-width: 0; overflow: hidden; }
+  .date-value { display: block; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 1024px) {
+    .filter-grid { grid-template-columns: minmax(245px, 1.5fr) repeat(3, minmax(0, 1fr)) minmax(100px, .65fr); }
+    .report-date-control { grid-column: auto; }
+  }
+}
+
+
+/* Keep all five Report filters together, including Group by. */
+app-admin-layout .reports-page app-filter-panel .filter-panel .filter-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  overflow-x: auto;
+  max-height: none;
+  scrollbar-width: thin;
+
+  > .report-date-control { flex: 1.45 0 230px; grid-column: auto; }
+  > .filter-field { flex: 1 0 140px; width: 0; min-width: 140px; }
+  > .filter-field:last-child { flex: .65 0 100px; min-width: 100px; }
+  &::-webkit-scrollbar { display: block; height: 6px; }
+}
+
+/* Reports: put a clear gap between the Date range control and the Filters button. */
+app-admin-layout .reports-page app-filter-panel > .filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px 16px;
+  margin-top: 4px;
+}
+app-admin-layout .reports-page app-filter-panel > .filter-bar > .report-date-control {
+  flex: 0 1 360px;
+  min-width: 240px;
+}
+app-admin-layout .reports-page app-filter-panel > .filter-bar > .filter-btn { flex: 0 0 auto; }
+app-admin-layout .reports-page app-filter-panel > .filter-bar > .applied-filters { flex: 0 0 100%; justify-content: flex-end; }
+
+/* Reports date picker: compact, brand-aligned overlay with readable range states. */
+.mat-mdc-menu-panel.report-date-menu {
+  @include mat.datepicker-overrides((
+    calendar-date-selected-state-background-color: #e60000,
+    calendar-date-selected-state-text-color: #ffffff,
+    calendar-date-in-range-state-background-color: #fff1f2,
+    calendar-date-today-outline-color: #e60000,
+    calendar-date-today-selected-state-outline-color: #e60000,
+    calendar-date-preview-state-outline-color: #e60000,
+    calendar-date-hover-state-background-color: #fee2e2,
+    calendar-date-focus-state-background-color: #fecaca,
+    calendar-text-size: 13px,
+  ));
+  background: #fff !important;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, .14);
+  max-height: min(560px, calc(100dvh - 32px));
+  overflow-y: auto;
+  scrollbar-width: thin;
+
+  .date-panel { width: min(490px, calc(100vw - 32px)); }
+  .date-panel .preset-list { flex-basis: 148px; background: #f8fafc; padding: 10px 8px; }
+  .date-panel .preset-item { padding: 8px 10px; min-height: 36px; font-size: 13px; border-radius: 7px; }
+  .date-panel .preset-item.active { background: #fee2e2; color: #b91c1c; }
+  .date-panel .calendar-side { padding: 12px; }
+  .date-panel .range-chip { background: #f8fafc; border-color: #e2e8f0; border-radius: 8px; padding: 7px 9px; }
+  .date-panel .range-chip.focus { background: #fff; border-color: #e60000; }
+  .mat-calendar-header { padding: 0 4px; }
+  .mat-calendar-controls { margin: 8px 0; }
+  .mat-calendar-content { padding: 0 4px 8px; }
+  .date-panel .date-actions { padding-top: 10px; }
+  @media (max-width: 600px) {
+    .date-panel .preset-list { flex-basis: auto; }
+    .date-panel .calendar-side { width: 100%; max-width: 340px; margin-inline: auto; }
+  }
+}
+.dark .mat-mdc-menu-panel.report-date-menu {
+  background: #212121 !important; color: #e2e8f0; border-color: #404040;
+  .date-panel .preset-list, .date-panel .range-chip { background: #292929; border-color: #404040; }
+  .date-panel .range-chip.focus { background: #212121; }
+  .date-panel .preset-item.active { background: #422626; color: #fca5a5; }
+  @include mat.datepicker-overrides((calendar-date-in-range-state-background-color: #422626));
+}
+
+/* Shared dialog surfaces and record actions use the same neutral/red palette. */
+.mat-mdc-dialog-container {
+  --mat-dialog-container-color: #fff;
+  --mat-dialog-container-shape: 16px;
+  --mat-dialog-subhead-color: #0f172a;
+  --mat-dialog-supporting-text-color: #475569;
+  .mat-mdc-dialog-surface { border: 1px solid #e2e8f0; border-radius: 16px; }
+  .mat-mdc-dialog-title { font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+  .mat-mdc-dialog-content { font-size: 14px; line-height: 1.6; overscroll-behavior: contain; }
+  .mat-mdc-dialog-actions, .dialog-footer { border-top: 1px solid #e2e8f0; background: #f8fafc; gap: 8px; }
+}
+
+/* Keep view-only fields legible without enabling their edit controls. */
+.mat-mdc-dialog-container .detail-view {
+  .mat-mdc-form-field { width: 100%; min-width: 0; }
+  .mat-mdc-form-field-infix { min-height: 48px; padding-top: 12px; padding-bottom: 12px; }
+  .mat-mdc-text-field-wrapper { background: #f8fafc; border-radius: 8px; }
+  .mdc-text-field--disabled .mdc-text-field__input,
+  .mat-mdc-select-disabled .mat-mdc-select-value { color: #334155; -webkit-text-fill-color: #334155; opacity: 1; }
+  .mdc-text-field--disabled .mdc-floating-label { color: #64748b; }
+  .mdc-text-field--disabled .mdc-notched-outline > * { border-color: #e2e8f0; }
+  .mat-mdc-select-disabled .mat-mdc-select-arrow-wrapper,
+  .mat-form-field-required-marker { display: none; }
+  .mat-mdc-form-field-subscript-wrapper { min-height: 8px; }
+  .mat-mdc-form-field-icon-prefix { color: #64748b; }
+  .personal-tab-body > .section-title { margin-top: 16px; }
+}
+
+.mat-mdc-menu-panel.record-action-menu {
+  min-width: 168px; border: 1px solid #e2e8f0; border-radius: 12px;
+  background: #fff; box-shadow: 0 8px 24px rgb(15 23 42 / 12%);
+  .mat-mdc-menu-content { padding: 6px; }
+  .mat-mdc-menu-item { min-height: 38px; padding: 0 12px; border-radius: 7px; color: #334155; }
+  .mat-mdc-menu-item-text { font-size: 13px; font-weight: 500; letter-spacing: 0; }
+  .mat-icon { width: 19px; height: 19px; font-size: 19px; margin-right: 12px; color: #64748b; }
+  .mat-mdc-menu-item:not([disabled]):hover,
+  .mat-mdc-menu-item.cdk-keyboard-focused { background: #fff1f2; color: #b91c1c; }
+  .mat-mdc-menu-item:not([disabled]):hover .mat-icon { color: #b91c1c; }
+}
+.dark {
+  .mat-mdc-dialog-container { --mat-dialog-container-color: #212121; --mat-dialog-subhead-color: #f1f5f9; --mat-dialog-supporting-text-color: #cbd5e1;
+    .mat-mdc-dialog-surface { border-color: #404040; }
+    .mat-mdc-dialog-actions, .dialog-footer { background: #262626; border-color: #404040; }
+    .detail-view .mat-mdc-text-field-wrapper { background: #292929; }
+    .detail-view .mdc-text-field--disabled .mdc-text-field__input,
+    .detail-view .mat-mdc-select-disabled .mat-mdc-select-value { color: #e2e8f0; -webkit-text-fill-color: #e2e8f0; }
+    .detail-view .mdc-text-field--disabled .mdc-floating-label { color: #94a3b8; }
+  }
+  .mat-mdc-menu-panel.record-action-menu { background: #212121; border-color: #404040;
+    .mat-mdc-menu-item { color: #e2e8f0; }
+    .mat-mdc-menu-item:not([disabled]):hover, .mat-mdc-menu-item.cdk-keyboard-focused { background: #422626; color: #fca5a5; }
+  }
+}
+/* Record previews share the service-details visual language. Scoped to view mode. */
+.mat-mdc-dialog-container .detail-view,
+.mat-mdc-dialog-container app-view-dialog {
+  --preview-ink: #17212b;
+  --preview-muted: #64748b;
+  --preview-line: #e2e8f0;
+  --preview-surface: #fff;
+  --preview-soft: #f8fafc;
+  display: block;
+  color: var(--preview-ink);
+  background: var(--preview-surface);
+  .record-preview-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 24px 28px 20px; border-bottom: 1px solid var(--preview-line);
+    background: var(--preview-surface);
+    h2 { margin: 4px 0 0 !important; padding: 0 !important; color: var(--preview-ink) !important; font-size: 24px; font-weight: 650; line-height: 1.3; }
+    h2::before { display: none; }
+    button { flex-shrink: 0; color: var(--preview-muted); }
+  }
+  .record-preview-eyebrow { font-size: 10px; letter-spacing: .14em; font-weight: 700; text-transform: uppercase; color: var(--preview-muted); }
+  .mat-mdc-dialog-content { padding: 24px 28px !important; min-width: 0 !important; max-width: none !important; color: var(--preview-ink); }
+  .mat-mdc-dialog-actions { padding: 16px 28px !important; margin: 0; border-top: 1px solid var(--preview-line); background: var(--preview-soft); gap: 12px; }
+  .record-preview-note { margin-right: auto; color: var(--preview-muted); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+  .record-preview-note::before { content: '\e897'; font-family: 'Material Icons'; font-size: 15px; }
+  .info-card, .info-item, .metric, .summary-grid article { border: 1px solid var(--preview-line); border-radius: 10px; padding: 16px; background: var(--preview-soft); min-width: 0; }
+  .label, .field-label, dt { color: var(--preview-muted); font-size: 12px; text-transform: none; letter-spacing: normal; }
+  .value, dd { overflow-wrap: anywhere; }
+  .form-grid { gap: 16px 24px; }
+  .mat-mdc-text-field-wrapper { background: var(--preview-soft); border-radius: 10px; }
+  .mdc-text-field--disabled .mdc-notched-outline > * { border-color: var(--preview-line); }
+  .mdc-text-field--disabled .mdc-text-field__input, .mat-mdc-select-disabled .mat-mdc-select-value { color: var(--preview-ink); -webkit-text-fill-color: var(--preview-ink); }
+  > .p-4 { padding: 0 !important; }
+  .dialog-container { padding: 0; background: var(--preview-surface); }
+  @media (max-width: 600px) {
+    .record-preview-header { padding: 18px; }
+    .mat-mdc-dialog-content { padding: 18px !important; }
+    .mat-mdc-dialog-actions { padding: 14px 18px !important; }
+    .grid-cols-2, .info-grid, .overview-grid { grid-template-columns: minmax(0, 1fr); }
+    .col-span-2 { grid-column: auto; }
+  }
+}
+.dark .mat-mdc-dialog-container :is(.detail-view, app-view-dialog) {
+  --preview-ink: #e2e8f0; --preview-muted: #94a3b8; --preview-line: #404040;
+  --preview-surface: #212121; --preview-soft: #292929;
+}
+.mat-mdc-dialog-container .detail-view {
+  .catalog-preview-summary { display: flex; gap: 24px; align-items: center; }
+  .catalog-preview-image { width: 146px; height: 112px; flex: 0 0 146px; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; border-radius: 12px; background: var(--preview-soft); color: var(--preview-muted); font-size: 12px; overflow: hidden; }
+  .catalog-preview-image img { width: 100%; height: 100%; object-fit: contain; }
+  .catalog-preview-summary h3 { font-size: 26px; line-height: 1.3; font-weight: 650; margin: 10px 0 0; overflow-wrap: anywhere; }
+  .catalog-preview-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 12px; border-radius: 20px; background: #ecfdf5; color: #047857; font-weight: 600; }
+  .catalog-preview-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .catalog-preview-status.inactive { background: #fff1f2; color: #be123c; }
+  .catalog-preview-section { margin-top: 24px; }
+  .catalog-preview-section h4 { margin: 0 0 12px; font-size: 14px; font-weight: 650; }
+  .catalog-preview-section p { margin: 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; color: var(--preview-muted); }
+  .catalog-preview-record { padding-top: 20px; border-top: 1px solid var(--preview-line); }
+  .catalog-preview-record dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 20px 24px; margin: 0; }
+  .catalog-preview-record dd { margin: 6px 0 0; font-size: 13px; }
+  @media (max-width: 600px) {
+    .catalog-preview-summary { gap: 14px; }
+    .catalog-preview-image { width: 80px; height: 88px; flex-basis: 80px; }
+    .catalog-preview-image span { display: none; }
+    .catalog-preview-summary h3 { font-size: 20px; }
+    .catalog-preview-record dl { grid-template-columns: minmax(0,1fr); }
+  }
+}
+/* Keep previews consistently sized while respecting narrow screens. */
+.cdk-overlay-pane.mat-mdc-dialog-panel:has(.detail-view),
+.cdk-overlay-pane.mat-mdc-dialog-panel:has(app-view-dialog) {
+  /* Auto-fit the content: no fixed width, so short records don't leave blank space. */
+  width: fit-content !important;
+  min-width: min(560px, calc(100vw - 32px));
+  max-width: min(880px, calc(100vw - 32px)) !important;
+}
+/* Compact chrome for the command-center preview only. */
+.mat-mdc-dialog-container app-command-center-dialog.detail-view {
+  .record-preview-header { padding: 14px 20px 12px; }
+  .record-preview-header h2 { font-size: 20px; margin-top: 2px !important; }
+  .record-preview-eyebrow { font-size: 9px; }
+  .mat-mdc-dialog-content { padding: 14px 20px !important; }
+  .mat-mdc-dialog-actions { padding: 10px 20px !important; min-height: 54px; }
+  .record-preview-note { font-size: 11px; }
+  .mat-mdc-dialog-actions button { font-size: 13px; }
+}
+/* Shared compact overview language used by every record preview. */
+.mat-mdc-dialog-container :is(.detail-view, app-view-dialog, app-service-preview-dialog) {
+  .record-preview-header, > .dialog-header, .details-header { padding: 14px 20px 12px; }
+  .record-preview-header h2, .heading-copy h2 { font-size: 20px; margin-top: 2px !important; }
+  .record-preview-eyebrow, .eyebrow { font-size: 9px; }
+  .mat-mdc-dialog-content { padding: 14px 20px !important; max-height: none; }
+  .mat-mdc-dialog-actions, .dialog-footer { padding: 10px 20px !important; min-height: 54px; }
+  .record-preview-note { font-size: 11px; }
+  .mat-mdc-dialog-actions button, .dialog-footer button { font-size: 13px; }
+  .form-grid, .info-grid, .overview-grid, .record-grid { gap: 12px; }
+  .info-card, .info-item, .metric, .summary-grid article { padding: 12px; border-radius: 9px; }
+  .catalog-preview-image, .service-image { width: 64px; height: 64px; flex-basis: 64px; border-radius: 10px; }
+  .catalog-preview-image span, .service-image > span { display: none; }
+  .catalog-preview-summary, .service-summary { gap: 14px; }
+  .catalog-preview-summary h3, .service-summary h3 { font-size: 20px; margin: 4px 0; }
+  .catalog-preview-section, .detail-section, .metrics { margin-top: 14px; }
+  .catalog-preview-record, .record-section { padding-top: 12px; }
+  .catalog-preview-record dl { gap: 12px; }
+  .metric dd { margin-top: 6px; font-size: 23px; }
+  .booking-item { padding: 10px; }
+  .preview-text-field { min-width: 0; border: 1px solid var(--preview-line, #e2e8f0); border-radius: 9px; padding: 10px 12px; }
+  .preview-text-field > span { font-size: 11px; color: var(--preview-muted, #64748b); }
+  .preview-text-field p { margin: 4px 0 0; font-size: 13px; color: var(--preview-ink, #17212b); white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+app-record-overview {
+  display: block;
+  .preview-summary { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--preview-line, #e2e8f0); }
+  .preview-symbol { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; background: #eef2ff; color: #4f46e5; border-radius: 10px; }
+  .preview-summary-copy { min-width: 0; }
+  .preview-eyebrow { font-size: 9px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--preview-muted, #64748b); }
+  .preview-summary h3 { margin: 3px 0 0; font-size: 20px; line-height: 1.3; font-weight: 650; overflow-wrap: anywhere; }
+  .preview-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; font-size: 11px; border-radius: 20px; background: var(--preview-soft, #f8fafc); color: var(--preview-muted, #64748b); }
+  .preview-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .preview-status.positive { background: #ecfdf5; color: #047857; }
+  .preview-status.attention { background: #fffbeb; color: #a16207; }
+  .preview-status.negative { background: #fff1f2; color: #be123c; }
+  .preview-section { margin-top: 14px; }
+  h4 { margin: 0 0 10px; font-size: 12px; font-weight: 650; }
+  dl, dd { margin: 0; }
+  .preview-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .preview-metric { padding: 12px; border: 1px solid var(--preview-line, #e2e8f0); border-radius: 9px; min-width: 0; }
+  dt { font-size: 11px; color: var(--preview-muted, #64748b); }
+  .preview-metric dt { display: flex; align-items: center; gap: 6px; }
+  .preview-metric mat-icon { width: 16px; height: 16px; font-size: 16px; }
+  .preview-metric dd { font-size: 23px; font-weight: 650; line-height: 1.3; margin-top: 8px; overflow-wrap: anywhere; }
+  .highlight { background: #f5f7ff; border-color: #e0e7ff; }
+  .highlight dd { color: #4338ca; }
+  .preview-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 20px; }
+  .preview-details dd { font-size: 13px; margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .preview-description { margin-top: 14px; padding: 12px; background: var(--preview-soft, #f8fafc); border: 1px solid var(--preview-line, #e2e8f0); border-radius: 9px; }
+  .preview-description p { margin: 0; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 600px) { .preview-details { grid-template-columns: repeat(2,minmax(0,1fr)); } .preview-summary { flex-wrap: wrap; } }
+  @media (max-width: 380px) { .preview-details { grid-template-columns: minmax(0,1fr); } }
+}
+.dark app-record-overview {
+  .preview-symbol, .highlight { background: #282840; border-color: #414168; }
+  .preview-symbol, .highlight dd { color: #a5b4fc; }
+  .preview-status.positive { background: #17372f; color: #6ee7b7; }
+  .preview-status.attention { background: #3b301b; color: #fcd34d; }
+  .preview-status.negative { background: #401f2a; color: #fda4af; }
+}
+.preview-timestamp { margin: 12px 0 16px; font-size: 12px; color: #64748b; }
+.mat-mdc-dialog-container .detail-view {
+  .skill-summary { padding: 0 0 12px; gap: 12px; }
+  .skill-symbol { width: 44px; height: 44px; border-radius: 10px; background: #eef2ff; color: #4f46e5; }
+  .skill-summary h3 { font-size: 20px; margin: 3px 0; }
+  .grid-container, .profile-section { margin-bottom: 14px; }
+  .party-card { padding: 12px; }
+  .grid-title, .party-title { font-size: 12px; margin-bottom: 10px; }
+}
+
+.custom-calendar-menu { padding: 0 !important; max-width: none !important; border-radius: 12px !important; overflow: hidden !important; }
+
+/* Shared date-range dropdown (Dashboard + Reports) */
+.mat-mdc-menu-panel.meta-date-menu,
+.mat-mdc-menu-panel.report-date-menu {
+  max-width: none !important;
+  min-height: 0 !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+
+  .mat-mdc-menu-content { padding: 0 !important; }
+}
+
+
+.active-date-option { color: #d20b0b !important; font-weight: 600 !important; background: rgba(210, 11, 11, 0.05) !important; border-left: 3px solid #d20b0b !important; }
+
+
+/* Filters popup anchored below the Filters button */
+.filter-dropdown-backdrop.cdk-overlay-backdrop {
+  background: transparent !important;
+}
+.filter-dropdown-panel .mat-mdc-dialog-surface {
+  border-radius: 12px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Reports: period line on the left, Date range + Filters on the SAME row at the right. */
+app-admin-layout .reports-page .meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 12px 16px;
+
+  > .context-line { flex: 1 1 auto; min-width: 0; }
+
+  > app-filter-panel { flex: 0 0 auto; max-width: none; margin: 0 !important; }
+
+  > app-filter-panel > .filter-bar {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 0;
+    gap: 12px;
+  }
+  > app-filter-panel > .filter-bar > .report-date-control { flex: 0 0 340px; min-width: 0; width: 340px; }
+  > app-filter-panel > .filter-bar > .filter-btn { flex: 0 0 auto; }
+
+  /* Applied-filter chips need room: let them drop to their own row. */
+  &:has(.applied-filters) {
+    flex-wrap: wrap;
+    > app-filter-panel { flex: 1 1 100%; }
+    > app-filter-panel > .filter-bar { flex-wrap: wrap; }
+  }
+
+  /* Phones / narrow screens: stack. */
+  @media (max-width: 1100px) {
+    flex-wrap: wrap;
+    > app-filter-panel { flex: 1 1 100%; }
+    > app-filter-panel > .filter-bar { flex-wrap: wrap; justify-content: flex-start; }
+    > app-filter-panel > .filter-bar > .report-date-control { flex: 1 1 260px; width: auto; }
+  }
+}
+
+/* Reports: the whole page scrolls (content area scrolls), instead of only the results box. */
+app-admin-layout .reports-page:not(.fixed-content-page) {
+  height: auto;
+  padding-bottom: 24px;
+
+  > .report-content-scroll {
+    flex: 0 0 auto;
+    min-height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* ===================================================================
+   ADD / EDIT FORMS – every dialog with form fields uses a 2-column grid and a
+   wider panel that still fits small screens (1 column under 640px).
+   • Any container whose direct children are <mat-form-field>s becomes the grid.
+   • Textareas, uploads, checkboxes, headings, banners etc. span both columns.
+   • View-only previews (.detail-view) and the Filters modal are left alone.
+=================================================================== */
+.cdk-overlay-pane.mat-mdc-dialog-panel:has(.mat-mdc-form-field):not(:has(.detail-view)):not(:has(.filter-modal-container)) {
+  min-width: min(820px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px) !important;
+}
+
+.mat-mdc-dialog-container :is(form, div, section, fieldset, mat-dialog-content):has(> .mat-mdc-form-field):not(.detail-view *):not(.filter-modal-container *) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: start;
+  column-gap: 16px;
+  row-gap: 4px;
+
+  > .mat-mdc-form-field { width: 100%; min-width: 0; max-width: none; margin: 0; }
+
+  /* things that must use the whole row */
+  > :not(.mat-mdc-form-field),
+  > .mat-mdc-form-field:has(textarea) { grid-column: 1 / -1; }
+
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* ===================================================================
+   GLOBAL FORM FOOTERS – Cancel / Close on the LEFT, primary actions on the RIGHT.
+   • Works for every <mat-dialog-actions> and .form-actions (Cancel is first in the DOM).
+   • A lone button (e.g. "Close" in a read-only preview) and the "Read-only preview"
+     note + Close pair keep Close on the right.
+   • User Management is excluded: its footers use their own classes
+     (.dialog-footer / .footer-actions) and customer preview has a Close only.
+     Add class="keep-end" to any footer that must stay right-aligned.
+=================================================================== */
+.mat-mdc-dialog-container .mat-mdc-dialog-actions:not(.keep-end),
+.form-actions:not(.keep-end) {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 12px;
+
+  > :first-child { margin-right: auto; }                 // Cancel / Close / note -> left
+  > :first-child:only-child { margin-right: 0; margin-left: auto; } // lone button -> right
+  > .record-preview-note + button { margin-left: auto; } // note + Close -> right
+  > button + button { margin-left: 0 !important; }       // ignore inline margin hacks
+}
+
+/* ===================================================================
+   IMAGE + DISPLAY ORDER – side by side (left / right) in add/edit forms
+   (Category, Sub Category, Service Type). Stacks on small screens.
+=================================================================== */
+.mat-mdc-dialog-container .form-grid > .file-upload-container,
+.mat-mdc-dialog-container :is(form, div, section, fieldset, mat-dialog-content) > .file-upload-container {
+  grid-column: auto !important;      // half width instead of full row
+  flex: 1 1 calc(50% - 8px) !important; // same for the flex-based dialog styles
+  min-width: 0;
+  margin-bottom: 0 !important;
+
+  .upload-box-wrapper {
+    min-height: 56px;
+    padding: 12px 16px !important;
+    gap: 12px !important;
+    border-radius: 10px !important;
+  }
+}
+
+/* the Display Order field that follows the upload box = right column,
+   nudged down so its top edge lines up with the upload box (label is ~28px) */
+.mat-mdc-dialog-container .file-upload-container + .mat-mdc-form-field {
+  grid-column: auto !important;
+  margin-top: 28px !important;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .mat-mdc-dialog-container .file-upload-container + .mat-mdc-form-field { margin-top: 0 !important; }
+  .mat-mdc-dialog-container .form-grid > .file-upload-container { flex-basis: 100% !important; }
+}
+
+/* ---- Shared <app-image-upload-field> (Add/Edit Content, Process Step …):
+        image on the left half, the Display / Step Order field on the right half ---- */
+.mat-mdc-dialog-container :is(form, div, section, fieldset, mat-dialog-content) > app-image-upload-field {
+  grid-column: auto !important;
+  min-width: 0;
+  display: block;
+}
+.mat-mdc-dialog-container app-image-upload-field + .mat-mdc-form-field {
+  grid-column: auto !important;
+  margin-top: 28px !important;   // lines up with the upload box (label above it is ~28px)
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .mat-mdc-dialog-container app-image-upload-field + .mat-mdc-form-field { margin-top: 0 !important; }
+}
+
+/* ---- Number fields that still hold the default 0 look like a placeholder (grey) ---- */
+input[type="number"].zero-ph:not(:focus) { color: #94a3b8 !important; -webkit-text-fill-color: #94a3b8; }
+
+/* ---- Selected stat card (Product Catalog, Suppliers, AMC, Payroll …):
+        use the brand red instead of the fallback indigo (#4f46e5) ---- */
+.clickable-card.selected-card {
+  border-color: #0036e6 !important;
+  box-shadow: 0 4px 12px rgba(230, 0, 0, 0.15) !important;
+}
+
+/* ===================================================================
+   DIALOG FIXES
+   • Floating labels of the first row were cut off: Material removes the top padding
+     of the content right after the title, and the content area clips overflow.
+   • Toggles / checkboxes use the project's red instead of the default blue.
+=================================================================== */
+.mat-mdc-dialog-container .mat-mdc-dialog-title + .mat-mdc-dialog-content:has(.mat-mdc-form-field),
+.mat-mdc-dialog-container .mat-mdc-dialog-content:has(.mat-mdc-form-field):first-child {
+  padding-top: 14px !important;
+}
+
+.mat-mdc-slide-toggle {
+  --mdc-switch-selected-track-color: #{$btn-red};
+  --mdc-switch-selected-handle-color: #{$btn-red};
+  --mdc-switch-selected-hover-track-color: #{$btn-red};
+  --mdc-switch-selected-hover-handle-color: #{$btn-red};
+  --mdc-switch-selected-focus-track-color: #{$btn-red};
+  --mdc-switch-selected-focus-handle-color: #{$btn-red};
+  --mdc-switch-selected-pressed-track-color: #{$btn-red};
+  --mdc-switch-selected-pressed-handle-color: #{$btn-red};
+  --mat-slide-toggle-selected-track-color: #{$btn-red};
+  --mat-slide-toggle-selected-handle-color: #{$btn-red};
+  --mat-slide-toggle-selected-hover-track-color: #{$btn-red};
+  --mat-slide-toggle-selected-focus-track-color: #{$btn-red};
+  --mat-slide-toggle-selected-pressed-track-color: #{$btn-red};
+}
+
+.mat-mdc-checkbox {
+  --mdc-checkbox-selected-icon-color: #{$btn-red};
+  --mdc-checkbox-selected-focus-icon-color: #{$btn-red};
+  --mdc-checkbox-selected-hover-icon-color: #{$btn-red};
+  --mdc-checkbox-selected-pressed-icon-color: #{$btn-red};
+  --mat-checkbox-selected-icon-color: #{$btn-red};
+  --mat-checkbox-selected-focus-icon-color: #{$btn-red};
+  --mat-checkbox-selected-hover-icon-color: #{$btn-red};
+  --mat-checkbox-selected-pressed-icon-color: #{$btn-red};
+}
+
+
+/* ===================================================================
+   RESPONSIVE LAYER
+   Mobile-first guardrails shared by every module. Breakpoints used here
+   (kept in step with themes/_variables.scss):
+     <=380 small phones | <=480 phones | <=640 large phones | <=768 / <=1023.98 tablets
+     (off-canvas sidebar below 1024) | >=1024 desktop shell | >=1920 large monitors
+   Component stylesheets are emulated-encapsulated and injected after this
+   file, so selectors that must win against them carry extra specificity
+   (class count) instead of !important.
+=================================================================== */
+
+:root { --rh-input-font-size: 14px; }
+@media (pointer: coarse) and (max-width: 1023.98px) {
+  :root { --rh-input-font-size: 16px; } // stops iOS from zooming into focused inputs
+}
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* Visible keyboard focus for plain links/buttons (zero specificity: any component style still wins). */
+:where(a[href], button:not([class*="mat-"]), [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 2px;
+}
+
+/* ---------- Large monitors ---------- */
+@media (min-width: 1920px) {
+  .page-container { max-width: 1680px; }
+}
+
+/* ---------- Summary / stat tiles ----------
+   Modules ship their own 4-column .stats-grid that collapses straight to a single column
+   at 640-768px. Tablets and phones get two columns instead, and one on the smallest phones. */
+@media (max-width: 1023.98px) {
+  app-admin-layout .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+@media (max-width: 380px) {
+  app-admin-layout .stats-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Shell bars ---------- */
+app-admin-layout .main-content app-breadcrumb .breadcrumb {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  padding-inline: clamp(12px, 2vw, 24px);
+}
+@media (max-width: 640px) {
+  app-admin-layout .main-content app-breadcrumb .breadcrumb { padding-block: 8px; font-size: 12px; }
+}
+app-admin-layout .main-content app-footer .footer {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-inline: clamp(12px, 2vw, 20px);
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+/* ---------- Touch targets (coarse pointers only; desktop look is unchanged) ---------- */
+@media (pointer: coarse) {
+  .mat-mdc-unelevated-button:not(.mat-warn):not(.plain-btn),
+  .mat-mdc-raised-button:not(.mat-warn):not(.plain-btn),
+  .mat-mdc-button:not(.mat-warn):not(.plain-btn):not(.mat-mdc-icon-button),
+  .mat-mdc-outlined-button:not(.mat-warn):not(.plain-btn),
+  .brand-primary-action {
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+/* ---------- Pagination ---------- */
+@media (max-width: 600px) {
+  .mat-mdc-paginator-container {
+    justify-content: center;
+    row-gap: 4px;
+    padding-inline: 8px;
+  }
+}
+
+/* ---------- Overlay panels (selects, autocomplete) never exceed the viewport ---------- */
+.mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel { max-width: calc(100vw - 16px); }
+
+/* ---------- Dialogs ----------
+   MatDialog defaults to max-width: 80vw, which leaves ~256px on a 320px phone. */
+.cdk-overlay-pane.mat-mdc-dialog-panel { max-height: calc(100dvh - 16px); }
+@media (max-width: 640px) {
+  .cdk-overlay-pane.mat-mdc-dialog-panel { max-width: calc(100vw - 16px) !important; }
+}
+@media (max-height: 520px) {
+  /* landscape phones: keep title + actions on screen and scroll only the body */
+  .mat-mdc-dialog-container .mat-mdc-dialog-content { max-height: calc(100dvh - 140px); }
+}
+@media (max-width: 480px) {
+  .mat-mdc-dialog-container {
+    .mat-mdc-dialog-title { padding-inline: 16px; font-size: 18px; }
+    .mat-mdc-dialog-content { padding-inline: 16px; }
+    .mat-mdc-dialog-actions { padding: 12px 16px; }
+  }
+  /* two-up Tailwind form grids (worker onboarding, QA form …) stack on phones */
+  .grid.grid-cols-2:is(.gap-3, .gap-4) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  /* inline `grid-column: span 2` would create a phantom second column once the form grid is single-column */
+  .mat-mdc-dialog-container [style*="grid-column: span 2"] { grid-column: 1 / -1 !important; }
+}
+
+/* ---------- Reports filters ----------
+   Desktop keeps one compact scrolling row; below the desktop breakpoint the five
+   filters wrap into a normal grid instead of hiding behind a horizontal scrollbar. */
+@media (max-width: 1023.98px) {
+  app-admin-layout .reports-page app-filter-panel .filter-panel .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+
+    > .report-date-control { grid-column: 1 / -1; flex: none; }
+    > .filter-field,
+    > .filter-field:last-child { width: auto; min-width: 0; flex: none; }
+  }
+}
+@media (max-width: 560px) {
+  app-admin-layout .reports-page app-filter-panel .filter-panel .filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===================================================================
+   EXTRA SMALL-SCREEN BANDS  (added on top of the layers above)
+   Only two width bands are touched; phone (351-499), tablet and laptop
+   rules above are NOT changed.
+
+     500px - 700px : compact buttons that stay in one row, 2-column compact
+                     stat tiles, slimmer search / status / filter row.
+     150px - 350px : icon-only buttons (name shown as a tooltip on hover),
+                     tighter stat tiles (1 column under 250px), slim search row.
+
+   Selectors repeat a class (.x.x) on purpose: component styles are
+   emulated-encapsulated and injected after this file, so the extra
+   specificity is what lets these rules win without using !important.
+=================================================================== */
+
+/* Compact stat tile. Used by both bands with different sizes. */
+@mixin rh-compact-stat-tile($pad-y, $pad-x, $min-h, $icon-box, $icon, $value, $title, $sub, $gap) {
+  app-admin-layout .stats-grid.stats-grid app-stat-card .stat-card-wrapper.stat-card-wrapper {
+    gap: $gap;
+    padding: $pad-y $pad-x;
+    min-height: $min-h;
+    border-radius: 12px;
+
+    .card-icon-container {
+      width: $icon-box;
+      height: $icon-box;
+      min-width: $icon-box;
+      min-height: $icon-box;
+      border-radius: 10px;
+
+      mat-icon { font-size: $icon; width: $icon; height: $icon; }
+    }
+    .card-value { font-size: $value; }
+    .card-title { font-size: $title; margin-top: 1px; }
+    .card-subtitle { font-size: $sub; margin-top: 1px; }
+  }
+}
+
+/* Slimmer search field + status switch (both follow --control-height). */
+@mixin rh-compact-search($height, $font, $switch-min) {
+  app-admin-layout app-search-bar > .search-toolbar.search-toolbar {
+    --control-height: #{$height};
+    gap: 8px;
+  }
+  app-admin-layout app-search-bar .search-toolbar.search-toolbar .search-field.search-field {
+    gap: 8px;
+    padding: 0 4px 0 12px;
+    border-radius: 10px;
+
+    input { font-size: $font; }
+    .search-icon { flex-basis: 18px; width: 18px; height: 18px; font-size: 18px; }
+    .clear-search { width: 28px; height: 28px; flex-basis: 28px; }
+  }
+  app-admin-layout app-search-bar .search-toolbar.search-toolbar .status-switch.status-switch {
+    min-width: $switch-min;
+    padding: 2px 10px;
+    column-gap: 8px;
+    row-gap: 0;
+    grid-template-rows: 11px 16px;
+    border-radius: 10px;
+
+    .status-label { font-size: 9px; line-height: 11px; }
+    .status-value { font-size: 12px; line-height: 16px; min-width: 38px; }
+  }
+}
+
+/* ---------- 500px - 700px ---------- */
+@media (min-width: 500px) and (max-width: 700px) {
+  app-admin-layout .page-container.page-container { gap: 12px; }
+  app-admin-layout .page-container .page-toolbar.page-toolbar { margin-top: 0 !important; gap: 10px; }
+
+  /* Title + buttons: keep the buttons in one row, just a little smaller. */
+  app-admin-layout app-page-header .page-heading.page-heading { gap: 8px; }
+  app-admin-layout app-page-header .page-heading__copy.page-heading__copy h1 { font-size: 20px; }
+  app-admin-layout app-page-header .page-heading__actions.page-heading__actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  app-admin-layout app-page-header .page-heading__actions .mat-mdc-raised-button.mat-mdc-raised-button {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 12px !important;
+    font-size: 13px;
+
+    .mat-icon { font-size: 18px; width: 18px; height: 18px; margin-right: 6px; }
+  }
+
+  /* Stat tiles: two per row and shorter. */
+  app-admin-layout .page-container .stats-grid.stats-grid.stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @include rh-compact-stat-tile(8px, 12px, 56px, 34px, 20px, 18px, 12px, 10px, 10px);
+
+  /* Search row + Filters button. */
+  @include rh-compact-search(36px, 14px, 108px);
+  app-admin-layout app-filter-panel .filter-bar .filter-btn.filter-btn.mat-mdc-outlined-button {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 12px !important;
+    font-size: 13px;
+
+    .mat-icon { font-size: 18px; width: 18px; height: 18px; margin-right: 6px; }
+  }
+}
+
+/* ---------- 150px - 350px ---------- */
+@media (min-width: 150px) and (max-width: 350px) {
+  app-admin-layout .page-container.page-container { gap: 10px; }
+  app-admin-layout .page-container .page-toolbar.page-toolbar { margin-top: 0 !important; gap: 8px; }
+
+  app-admin-layout app-page-header .page-heading.page-heading { gap: 8px; }
+  app-admin-layout app-page-header .page-heading__copy.page-heading__copy h1 { font-size: 18px; }
+
+  /* Icon-only buttons. The name is shown as a tooltip on hover (matTooltip in the templates). */
+  app-admin-layout app-page-header .page-heading__actions.page-heading__actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  app-admin-layout app-page-header .btn-label,
+  app-admin-layout app-filter-panel .btn-label { display: none; }
+
+  app-admin-layout app-page-header .page-heading__actions .mat-mdc-raised-button.mat-mdc-raised-button,
+  app-admin-layout app-filter-panel .filter-bar .filter-btn.filter-btn.mat-mdc-outlined-button {
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 !important;
+    justify-content: center;
+
+    .mat-icon { font-size: 20px; width: 20px; height: 20px; margin: 0; }
+  }
+
+  /* Active-filter count becomes a small badge on the icon. */
+  app-admin-layout app-filter-panel .filter-bar .filter-btn .btn-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Stat tiles: two per row, very compact. */
+  app-admin-layout .page-container .stats-grid.stats-grid.stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @include rh-compact-stat-tile(6px, 8px, 48px, 28px, 18px, 16px, 11px, 9px, 8px);
+
+  @include rh-compact-search(34px, 13px, 100px);
+}
+
+/* Under 250px even two tiles per row are too narrow: one per row. */
+@media (min-width: 150px) and (max-width: 250px) {
+  app-admin-layout .page-container .stats-grid.stats-grid.stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The count badge is only used in icon-only mode. */
+.btn-count { display: none; }
+
+/* ---------- Dashboard header buttons (date range + Export report) ----------
+   The dashboard has its own buttons (not app-page-header), so it gets the same two bands. */
+@media (min-width: 500px) and (max-width: 700px) {
+  app-admin-layout app-dashboard .hero-actions.hero-actions { gap: 8px; }
+
+  app-admin-layout app-dashboard .hero-actions .meta-filter-btn.meta-filter-btn,
+  app-admin-layout app-dashboard .hero-actions .meta-export-btn.meta-export-btn {
+    height: 36px !important;
+    padding: 0 12px !important;
+    font-size: 13px;
+    white-space: nowrap;
+
+    mat-icon { font-size: 18px !important; width: 18px !important; height: 18px !important; margin-right: 6px !important; }
+  }
+  app-admin-layout app-dashboard .hero-actions .meta-filter-btn.meta-filter-btn .dropdown-icon {
+    margin-left: 2px; margin-right: 0 !important;
+  }
+}
+
+@media (min-width: 150px) and (max-width: 350px) {
+  app-admin-layout app-dashboard .hero-actions.hero-actions { gap: 8px; flex-wrap: wrap; }
+  app-admin-layout app-dashboard .hero-actions .btn-label { display: none; }
+
+  app-admin-layout app-dashboard .hero-actions .meta-filter-btn.meta-filter-btn,
+  app-admin-layout app-dashboard .hero-actions .meta-export-btn.meta-export-btn {
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px !important;
+    padding: 0 !important;
+
+    mat-icon { font-size: 20px !important; width: 20px !important; height: 20px !important; margin: 0 !important; }
+    mat-spinner { margin: 0 !important; }
+  }
+  app-admin-layout app-dashboard .hero-actions .meta-filter-btn.meta-filter-btn .dropdown-icon { display: none !important; }
+}
+
+/* ===================================================================
+   GLOBAL BUTTONS  (every page, no per-page markup)
+   - 500-700px : every Material text button gets a compact size.
+   - 150-350px : icon + text buttons become icon-only. AdminLayout runs
+                 enableIconOnlyButtons(), which sets [data-icon-only] and a
+                 title/aria-label (the tooltip). Add data-keep-label to a
+                 button to opt out.
+=================================================================== */
+@media (min-width: 500px) and (max-width: 700px) {
+  app-admin-layout .content-area .mat-mdc-button-base:not(.mat-mdc-icon-button):not(.mat-mdc-fab):not(.mat-mdc-mini-fab) {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 12px !important;
+    font-size: 13px;
+    white-space: nowrap;
+
+    > .mat-icon { font-size: 18px; width: 18px; height: 18px; margin-right: 6px; }
+  }
+}
+
+@media (min-width: 150px) and (max-width: 350px) {
+  app-admin-layout .mat-mdc-button-base[data-icon-only][data-icon-only][data-icon-only] {
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    justify-content: center;
+    gap: 0;
+
+    > .mdc-button__label { display: none !important; }
+    > .mat-icon { margin: 0 !important; font-size: 20px; width: 20px; height: 20px; }
+    > .mat-mdc-progress-spinner { margin: 0 !important; }
+    /* secondary icons (e.g. the dropdown arrow on the date button) are dropped */
+    > .mat-icon ~ .mat-icon { display: none !important; }
+  }
+}
+
+/* ===================================================================
+   PAGE HEADER ON PHONES  (every page that uses <app-page-header>)
+   - Title and buttons stay on ONE row; the buttons never drop below the title.
+   - Export Excel / Export PDF / Add New (and any icon + text button projected
+     into [actions]) show only their icon. The name is the tooltip/aria-label,
+     set by enableHeaderButtonLabels() in icon-only-buttons.util.ts.
+   Placed last on purpose so it wins over the 500-700px and 150-350px bands above.
+=================================================================== */
+@media (max-width: 640px) {
+  app-admin-layout app-page-header .page-heading.page-heading {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  app-admin-layout app-page-header .page-heading__copy.page-heading__copy { flex: 1 1 0; min-width: 0; }
+  app-admin-layout app-page-header .page-heading__copy.page-heading__copy h1 { overflow-wrap: anywhere; }
+
+  app-admin-layout app-page-header .page-heading__actions.page-heading__actions {
+    flex: 0 0 auto;
+    width: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  app-admin-layout app-page-header .page-heading__actions .mat-mdc-button-base.mat-mdc-button-base.mat-mdc-button-base:has(> .mat-icon) {
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    justify-content: center;
+    gap: 0;
+
+    > .mdc-button__label { display: none !important; }
+    > .mat-icon { margin: 0 !important; font-size: 20px; width: 20px; height: 20px; }
+    > .mat-icon ~ .mat-icon { display: none !important; }
+  }
+}

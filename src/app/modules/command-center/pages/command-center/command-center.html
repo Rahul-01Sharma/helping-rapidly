@@ -1,0 +1,39 @@
+<div class="page-container">
+  <app-page-header title="National Command Center" [showAddButton]="true" addButtonText="Add New" (addButtonClick)="onAdd()" />
+
+  <div class="stats-grid">
+    @for (stat of statCards; track stat.title) {
+      <div class="clickable-card">
+        <app-stat-card [title]="stat.title" [value]="stat.value" [icon]="stat.icon" [change]="stat.change" [color]="stat.color" />
+      </div>
+    }
+  </div>
+
+  <div class="page-toolbar" style="margin-top: 0;">
+    <app-filter-panel
+    [config]="filterConfig"
+    [activeFilters]="activeFilters()"
+    (apply)="applyFilters($event)"
+    (reset)="resetFilters()"
+  />
+      <app-search-bar [filterConfig]="filterConfig" [activeFilters]="activeFilters()" (filtersChange)="applyFilters($event)" (searchChange)="onSearch($event)" placeholder="Search operations..." />
+  </div>
+
+  <mat-card class="table-card">
+    <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)"
+      [columns]="columns"
+      [data]="data()"
+      [totalItems]="totalCount()"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageNumber() - 1"
+      [isLoading]="isLoading()"
+      [actions]="['view', 'edit', 'delete']"
+      (pageChange)="onPageChange($event)"
+      (viewItem)="onView($event)"
+      (editItem)="onEdit($event)"
+      (deleteItem)="onDelete($event)" />
+  </mat-card>
+</div>

@@ -1,0 +1,62 @@
+<div class="page-container">
+  <app-page-header
+    title="User Management"
+    [showAddButton]="true"
+    addButtonText="Add New"
+    (addButtonClick)="onAddNew()"
+    [showExportButtons]="true"
+    [isExportingExcel]="isExportingExcel()"
+    [isExportingPdf]="isExportingPdf()"
+    (exportExcelClick)="onExportExcel()"
+    (exportPdfClick)="onExportPdf()"
+  >
+  </app-page-header>
+
+  <div class="stats-grid">
+    @for (stat of statCards(); track stat.title) {
+      <div class="stat-card-container cursor-pointer transition-transform hover:scale-[1.02]" 
+           [class.active]="activeCard() === stat.title" 
+           (click)="onStatCardClick(stat.title)">
+        <app-stat-card [title]="stat.title" [value]="stat.value" [icon]="stat.icon" [change]="stat.change" [color]="stat.color" />
+      </div>
+    }
+  </div>
+
+  <div class="page-toolbar" style="margin-top: 1rem">
+    <app-filter-panel [hasExternalFilters]="hasExternalFilters()" 
+    [config]="filterConfig"
+    [activeFilters]="activeFilters()"
+    (apply)="onApplyFilters($event)"
+    (reset)="onResetFilters()"
+    class="mb-6"
+  />
+      <app-search-bar [filterConfig]="filterConfig" [activeFilters]="activeFilters()" (filtersChange)="onApplyFilters($event)"
+      (searchChange)="onSearch($event)"
+      placeholder="Search users by name, email, role..."
+    />
+  </div>
+  <mat-card class="table-card">
+    <app-data-table
+        [sortActive]="sortColumn()"
+        [sortDirection]="$any(sortDirection())"
+        (sortChange)="onSortChange($event)"
+      [columns]="columns"
+      [data]="data()"
+      [totalItems]="totalCount()"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageNumber() - 1"
+      [isLoading]="isLoading()"
+      (pageChange)="onPageChange($event)"
+      (viewItem)="onView($event)"
+      (editItem)="onEdit($event)"
+      (deleteItem)="onDelete($event)"
+    />
+  </mat-card>
+
+  @if (isCardLoading()) {
+    <div class="page-loader-overlay">
+      <div class="spinner"></div>
+    </div>
+  }
+</div>
+

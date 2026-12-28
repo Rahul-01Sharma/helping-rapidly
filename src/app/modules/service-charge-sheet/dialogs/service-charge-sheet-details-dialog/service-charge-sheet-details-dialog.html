@@ -1,0 +1,48 @@
+<app-detail-header [title]="sheet.title" section="service charge sheet" />
+
+<mat-dialog-content class="details-content">
+  <p>{{ sheet.subCategoryName || 'Subcategory not specified' }}</p>
+  <section class="summary-grid">
+    <article><span class="icon red"><mat-icon>receipt_long</mat-icon></span><div><small>Charge rows</small><strong>{{ sheet.serviceChargeSheets.length }}</strong></div></article>
+    <article><span class="icon blue"><mat-icon>payments</mat-icon></span><div><small>Total service charges</small><strong>{{ currency(total('serviceCharge')) }}</strong></div></article>
+    <article><span class="icon amber"><mat-icon>engineering</mat-icon></span><div><small>Total labour charges</small><strong>{{ currency(total('labourCharge')) }}</strong></div></article>
+    <article><span class="status" [class.inactive]="!sheet.isActive"><i></i>{{ sheet.isActive ? 'Active' : 'Inactive' }}</span></article>
+  </section>
+
+  <section class="charges-section">
+    <div class="section-heading">
+      <div><h3>Charge details</h3><p>All service and labour charges included under this title.</p></div>
+    </div>
+
+    @if (sheet.serviceChargeSheets.length) {
+      <div class="charges-table-wrap">
+        <table class="charges-table">
+          <thead><tr><th>#</th><th>Description</th><th>Service charge</th><th>Labour charge</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            @for (charge of sheet.serviceChargeSheets; track charge.id || $index; let index = $index) {
+              <tr>
+                <td><span class="number">{{ index + 1 }}</span></td>
+                <td class="description">{{ charge.description }}</td>
+                <td>{{ currency(charge.serviceCharge) }}</td>
+                <td>{{ currency(charge.labourCharge) }}</td>
+                <td><strong>{{ currency(charge.serviceCharge + charge.labourCharge) }}</strong></td>
+                <td><span class="row-status" [class.inactive]="!charge.isActive">{{ charge.isActive ? 'Active' : 'Inactive' }}</span></td>
+              </tr>
+            }
+          </tbody>
+          <tfoot><tr><td colspan="2">Grand total</td><td>{{ currency(total('serviceCharge')) }}</td><td>{{ currency(total('labourCharge')) }}</td><td>{{ currency(total('serviceCharge') + total('labourCharge')) }}</td><td></td></tr></tfoot>
+        </table>
+      </div>
+    } @else {
+      <div class="empty"><mat-icon>inbox</mat-icon><h4>No charge rows</h4><p>This charge title does not contain any nested rows.</p></div>
+    }
+  </section>
+
+  <section class="record-info">
+    <div><span>Title ID</span><strong>{{ sheet.id }}</strong></div>
+    <div><span>Subcategory ID</span><strong>{{ sheet.subCategoryId }}</strong></div>
+  </section>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+<span class="record-preview-note">Read-only preview</span><button mat-flat-button color="primary" mat-dialog-close>Close</button></mat-dialog-actions>

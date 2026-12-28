@@ -1,0 +1,147 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon>{{ isEditMode ? 'edit' : 'local_shipping' }}</mat-icon>
+  <span>{{ isEditMode ? 'Edit Supplier' : 'Add New Supplier' }}</span>
+</h2>
+
+<form [formGroup]="supplierForm" (ngSubmit)="onSubmit()">
+  <mat-dialog-content class="dialog-content">
+    <mat-tab-group animationDuration="0ms">
+      <!-- Personal Details Tab -->
+      <mat-tab label="Personal Details">
+        <div class="form-grid pt-4">
+          <!-- First Name -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>First Name</mat-label>
+            <input matInput formControlName="firstName" placeholder="Enter first name" required />
+            <mat-error>First Name is required</mat-error>
+          </mat-form-field>
+
+          <!-- Last Name -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Last Name</mat-label>
+            <input matInput formControlName="lastName" placeholder="Enter last name" />
+          </mat-form-field>
+
+          <!-- Email -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Email Address</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="email@example.com" required [readonly]="isEditMode" />
+            <mat-icon matPrefix>email</mat-icon>
+            <mat-error>Please enter a valid email address</mat-error>
+          </mat-form-field>
+
+          <!-- Phone Number -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Phone Number</mat-label>
+            <input matInput type="tel" formControlName="phoneNumber" placeholder="Enter phone number" />
+            <mat-icon matPrefix>phone</mat-icon>
+            <mat-error>Invalid phone number</mat-error>
+          </mat-form-field>
+
+          <!-- Password (Create mode only) -->
+          @if (!isEditMode) {
+            <mat-form-field appearance="outline" class="form-field full-width">
+              <mat-label>Password</mat-label>
+              <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" placeholder="Enter password (min 6 characters)" required />
+              <mat-icon matPrefix>lock</mat-icon>
+              <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+                <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              <mat-error>Password must be at least 6 characters</mat-error>
+            </mat-form-field>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- Business Details Tab -->
+      <mat-tab label="Business Details">
+        <div class="form-grid pt-4">
+          <!-- Company Name -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Company Name</mat-label>
+            <input matInput formControlName="companyName" placeholder="Enter company name" required />
+            <mat-error>Company Name is required</mat-error>
+          </mat-form-field>
+
+          <!-- GST Number -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>GST Number</mat-label>
+            <input matInput formControlName="gstNumber" placeholder="Enter GST Number" />
+          </mat-form-field>
+
+          <!-- PAN Number -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>PAN Number</mat-label>
+            <input matInput formControlName="panNumber" placeholder="Enter PAN Number" />
+          </mat-form-field>
+
+          <!-- Business Reg Number -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Business Registration Number</mat-label>
+            <input matInput formControlName="businessRegistrationNumber" placeholder="Enter Business Reg Number" />
+          </mat-form-field>
+
+          <!-- Website -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Website</mat-label>
+            <input matInput formControlName="website" placeholder="https://example.com" />
+            <mat-icon matPrefix>language</mat-icon>
+          </mat-form-field>
+
+          <!-- Description -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" placeholder="Enter business description" rows="3"></textarea>
+          </mat-form-field>
+
+          <!-- GST Verified Checkbox -->
+          <div class="checkbox-container">
+            <mat-checkbox formControlName="gstVerified">GST Verified</mat-checkbox>
+          </div>
+
+          <!-- Active Status Checkbox -->
+          <div class="checkbox-container">
+            <mat-checkbox formControlName="isActive">Active Status</mat-checkbox>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Address Details Tab -->
+      <mat-tab label="Address Details">
+        <div class="form-grid pt-4">
+          <!-- Full Address -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Full Address</mat-label>
+            <input matInput formControlName="fullAddress" placeholder="Enter street address" />
+            <mat-icon matPrefix>location_on</mat-icon>
+          </mat-form-field>
+
+          <!-- House No -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>House / Office No</mat-label>
+            <input matInput formControlName="houseNo" placeholder="Enter house/office no" />
+          </mat-form-field>
+
+          <!-- Floor -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Floor</mat-label>
+            <input matInput formControlName="floor" placeholder="Enter floor level" />
+          </mat-form-field>
+
+          <!-- Landmark -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Landmark</mat-label>
+            <input matInput formControlName="landmark" placeholder="Enter nearby landmark" />
+          </mat-form-field>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button type="button" (click)="onCancel()">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="supplierForm.invalid">
+      {{ isEditMode ? 'Save Changes' : 'Create Supplier' }}
+    </button>
+  </mat-dialog-actions>
+</form>

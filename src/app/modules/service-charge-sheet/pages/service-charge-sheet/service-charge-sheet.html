@@ -1,0 +1,91 @@
+<div class="page-container">
+  <app-page-header title="Service Charge Sheets" [showAddButton]="true" addButtonText="Add Charge Sheet" (addButtonClick)="openCreate()" />
+
+  <div class="stats-grid">
+    @for (stat of stats; track stat.title) {
+      <div class="clickable-card" [class.active]="activeCard() === stat.title" (click)="onStatClick(stat.title)">
+        <app-stat-card [title]="stat.title" [value]="stat.value" [icon]="stat.icon" [change]="stat.change" [color]="stat.color" />
+      </div>
+    }
+  </div>
+
+  <div class="page-toolbar">
+    <app-filter-panel [hasExternalFilters]="hasExternalFilters()" [config]="filterConfig" [activeFilters]="activeFilters()" (apply)="onApplyFilters($event)" (reset)="onResetFilters()" />
+      <app-search-bar [filterConfig]="filterConfig" [activeFilters]="activeFilters()" placeholder="Search title, subcategory or charge description..." (searchChange)="onSearch($event)" (filtersChange)="onApplyFilters($event)" />
+  </div>
+
+  <mat-card class="table-card">
+    <div class="tree-table-wrap table-scroll-region" tabindex="0" role="region" aria-label="Table records">
+      <table class="tree-table">
+        <thead>
+          <tr>
+            <th class="expand-column"></th>
+            <th>Charge Title</th>
+            <th>Subcategory</th>
+            <th>Status</th>
+            <th class="actions-column">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr><td colspan="5"><div class="table-state"><mat-icon class="spin">autorenew</mat-icon>Loading service charge sheets...</div></td></tr>
+          } @else {
+            @for (sheet of data(); track sheet.id) {
+              <tr class="parent-row" [class.expanded]="isExpanded(sheet.id)">
+                <td>
+                  <button mat-icon-button class="expand-button" (click)="toggleExpanded(sheet.id)"
+                    [attr.aria-label]="(isExpanded(sheet.id) ? 'Collapse ' : 'Expand ') + sheet.title">
+                    <mat-icon>{{ isExpanded(sheet.id) ? 'keyboard_arrow_down' : 'keyboard_arrow_right' }}</mat-icon>
+                  </button>
+                </td>
+                <td><div class="title-cell"><span class="title-icon"><mat-icon>receipt_long</mat-icon></span><strong>{{ sheet.title }}</strong></div></td>
+                <td>{{ sheet.subCategoryName || '—' }}</td>
+                <td><span class="status-badge" [class.inactive]="!sheet.isActive">{{ sheet.isActive ? 'Active' : 'Inactive' }}</span></td>
+                <td class="actions">
+                  <button mat-icon-button matTooltip="View details" (click)="openView(sheet)"><mat-icon>visibility</mat-icon></button>
+                  <button mat-icon-button matTooltip="Edit charge sheet" (click)="openEdit(sheet)"><mat-icon>edit</mat-icon></button>
+                </td>
+              </tr>
+              @if (isExpanded(sheet.id)) {
+                <tr class="child-container-row">
+                  <td></td>
+                  <td colspan="4">
+                    <div class="nested-panel">
+                      <div class="nested-header">
+                        <div><strong>Charges under {{ sheet.title }}</strong><span>{{ sheet.serviceChargeSheets.length }} item(s)</span></div>
+                        <button mat-stroked-button color="primary" (click)="openView(sheet)"><mat-icon>open_in_new</mat-icon>View details</button>
+                      </div>
+                      @if (sheet.serviceChargeSheets.length) {
+                        <div class="nested-table-wrap">
+                          <table class="nested-table">
+                            <thead><tr><th>#</th><th>Description</th><th>Service Charge</th><th>Labour Charge</th><th>Total</th><th>Status</th></tr></thead>
+                            <tbody>
+                              @for (charge of sheet.serviceChargeSheets; track charge.id || $index; let index = $index) {
+                                <tr>
+                                  <td>{{ index + 1 }}</td><td>{{ charge.description }}</td>
+                                  <td>{{ currency(charge.serviceCharge) }}</td><td>{{ currency(charge.labourCharge) }}</td>
+                                  <td><strong>{{ currency(charge.serviceCharge + charge.labourCharge) }}</strong></td>
+                                  <td><span class="status-badge compact" [class.inactive]="!charge.isActive">{{ charge.isActive ? 'Active' : 'Inactive' }}</span></td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      } @else {
+                        <div class="empty-children"><mat-icon>inbox</mat-icon>No charge rows have been added.</div>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            } @empty {
+              <tr><td colspan="5"><div class="table-state"><mat-icon>inbox</mat-icon>No service charge sheets found.</div></td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    <mat-paginator [length]="totalCount()" [pageSize]="pageSize()" [pageIndex]="pageNumber() - 1"
+      [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons (page)="onPageChange($event)" />
+  </mat-card>
+</div>

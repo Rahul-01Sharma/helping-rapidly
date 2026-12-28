@@ -1,0 +1,49 @@
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 24px 24px 16px;
+  font-size: 1.25rem;
+  font-weight: 600;
+
+  mat-icon {
+    color: var(--primary-color, #1976d2);
+  }
+}
+
+.dialog-content {
+  padding: 0 24px;
+  max-height: 70vh;
+
+  .form-grid {
+    display: flex;
+    flex-wrap: wrap;
+    // Avoid stretching number inputs to the adjacent image uploader's height.
+    align-items: flex-start;
+    gap: 16px;
+    padding-top: 8px;
+
+    .form-field {
+      flex: 1 1 calc(50% - 8px);
+      min-width: 200px;
+      
+      &.full-width {
+        flex: 1 1 100%;
+      }
+    }
+
+    .checkbox-container {
+      margin: 8px 0;
+      &.full-width {
+        flex: 1 1 100%;
+      }
+    }
+  }
+}
+
+.dialog-actions {
+  padding: 16px 24px;
+  margin: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
