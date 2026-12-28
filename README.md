@@ -1,59 +1,57 @@
-# RapidHelpAdmin
+# RapidHelp Admin
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.2.
+A web-based admin panel for managing an on-demand home services business, built with Angular. Developed by a team at Glided Matrix, where I worked as an intern.
 
-## Development server
+## Features
 
-To start a local development server, run:
+- **Bookings and dispatch:** manage bookings and worker assignment
+- **People:** customers, workers, employees, onboarding, verification and roles
+- **Services:** categories, types, pricing, offers and map-based service zones
+- **Operations:** inventory, suppliers, warehouses, support tickets, complaints and chat
+- **Finance and reports:** payments, refunds, payroll, dashboards and analytics screens
 
-```bash
-ng serve
-```
+Some modules depend on API endpoints that may not be available yet.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Tech Stack
 
-## Code scaffolding
+- Angular 21 and TypeScript
+- Angular Material and Tailwind CSS
+- RxJS and SignalR
+- Leaflet (maps) and ApexCharts (charts)
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Getting Started
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+You need Node.js (a version supported by Angular 21), npm and access to the backend API.
 
 ```bash
-ng build
+git clone https://github.com/Rahul-01Sharma/helping-rapidly.git
+cd helping-rapidly
+npm install
+# set apiUrl in src/environments/ to your backend
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Open http://localhost:4200 in your browser.
 
-## Running unit tests
+## Scripts
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+| Command | Purpose |
+|---|---|
+| `npm start` | Run the development server |
+| `npm run build` | Create a production build in `dist/` |
+| `npm test` | Run unit tests with Vitest |
 
-```bash
-ng test
+## Project Structure
+
+```
+src/app/
+├── core/       # API, authentication, permissions, state
+├── modules/    # Feature modules
+├── shared/     # Reusable components, dialogs, utilities
+├── layouts/    # Page layouts
+└── guards/     # Route guards
 ```
 
-## Running end-to-end tests
+## My Contribution
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- _Add the features or screens you worked on_
